@@ -3,7 +3,7 @@
 #
 # Copyright (c) 2013-2026, John McNamara, jmcnamara@cpan.org
 #
-__version__ = "3.3.4"
+__version__ = "3.3.5"
 __VERSION__ = __version__
 from xlsxwriter.workbook import Workbook
 
