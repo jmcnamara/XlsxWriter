@@ -64,6 +64,20 @@ class TestPivotTableErrors(unittest.TestCase):
         with self.assertRaises(PivotTableError):
             self.worksheet.add_pivot_table(2, 0, {**self.options, "layout": "grid"})
 
+    def test_invalid_option_types(self):
+        """Test that invalid option types raise PivotTableError."""
+
+        options_with_invalid_types = [
+            {"style": 123},
+            {"layout": ["compact"]},
+            {"values": [{"field": "Volume", "function": ["sum"]}]},
+            {"values": [{"field": "Volume", "name": 123}]},
+        ]
+
+        for options in options_with_invalid_types:
+            with self.subTest(options=options), self.assertRaises(PivotTableError):
+                self.worksheet.add_pivot_table(2, 0, {**self.options, **options})
+
     def test_repeated_fields(self):
         """Test fields used more than once in the row, column or filter fields."""
 

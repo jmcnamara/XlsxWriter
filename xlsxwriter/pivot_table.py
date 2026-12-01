@@ -123,12 +123,13 @@ class PivotTable(xmlwriter.XMLwriter):
             self.style = _get_style(options["style"])
 
         if "layout" in options:
-            self.layout = options["layout"]
-            if self.layout not in VALID_LAYOUTS:
+            layout = options["layout"]
+            if not isinstance(layout, str) or layout not in VALID_LAYOUTS:
                 raise PivotTableError(
-                    f"Unknown pivot table layout '{self.layout}'. Valid layouts "
+                    f"Unknown pivot table layout '{layout}'. Valid layouts "
                     f"are 'compact', 'outline' and 'tabular'."
                 )
+            self.layout = layout
 
         self.show_row_grand_totals = bool(options.get("row_grand_totals", True))
         self.show_column_grand_totals = bool(options.get("column_grand_totals", True))
@@ -775,16 +776,20 @@ def _get_value_fields(options: Dict[str, Any]) -> List[Dict[str, Any]]:
                 )
 
         function = value.get("function", "sum")
-        if function not in VALUE_FUNCTIONS:
+        if not isinstance(function, str) or function not in VALUE_FUNCTIONS:
             raise PivotTableError(
                 f"Unknown pivot table value field function '{function}'."
             )
+
+        name = value.get("name", "")
+        if name is not None and not isinstance(name, str):
+            raise PivotTableError("Pivot table value field name must be a string.")
 
         value_fields.append(
             {
                 "field": value["field"],
                 "function": function,
-                "name": value.get("name", ""),
+                "name": name,
                 "num_format": value.get("num_format"),
                 "num_format_index": 0,
             }
@@ -796,14 +801,18 @@ def _get_value_fields(options: Dict[str, Any]) -> List[Dict[str, Any]]:
 def _get_style(style: Optional[str]) -> Optional[str]:
     # Convert a style name like "Pivot Style Light 16" to the Excel style name
     # "PivotStyleLight16". A style of "None" or None turns off the style.
-    if style is None or style == "None":
+    if style is None:
         return None
 
-    excel_style = style.replace(" ", "")
-    if not STYLE_RE.match(excel_style):
-        raise PivotTableError(
-            f"Unknown pivot table style '{style}'. Use a style like "
-            f"'Pivot Style Light 16' or 'None'."
-        )
+    if isinstance(style, str):
+        if style == "None":
+            return None
 
-    return excel_style
+        excel_style = style.replace(" ", "")
+        if STYLE_RE.match(excel_style):
+            return excel_style
+
+    raise PivotTableError(
+        f"Unknown pivot table style '{style}'. Use a style like "
+        f"'Pivot Style Light 16' or 'None'."
+    )
