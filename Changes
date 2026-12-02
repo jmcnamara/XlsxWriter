@@ -1,3 +1,12 @@
+Release 3.3.6 - December xx 2026
+--------------------------------
+
+* Fixed issue where invalid pivot table option types raised built-in
+  exceptions instead of ``PivotTableError``.
+
+  :issue:`1235`.
+
+
 Release 3.3.5 - November 29 2026
 --------------------------------
 

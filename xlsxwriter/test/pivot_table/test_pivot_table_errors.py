@@ -64,6 +64,20 @@ class TestPivotTableErrors(unittest.TestCase):
         with self.assertRaises(PivotTableError):
             self.worksheet.add_pivot_table(2, 0, {**self.options, "layout": "grid"})
 
+        # Check for option values of the wrong type.
+        with self.assertRaises(PivotTableError):
+            self.worksheet.add_pivot_table(2, 0, {**self.options, "style": 123})
+
+        with self.assertRaises(PivotTableError):
+            self.worksheet.add_pivot_table(
+                2, 0, {**self.options, "layout": ["compact"]}
+            )
+
+        for option in ({"function": ["sum"]}, {"name": 123}, {"num_format": ["0.0"]}):
+            values = [{"field": "Volume", **option}]
+            with self.assertRaises(PivotTableError):
+                self.worksheet.add_pivot_table(2, 0, {**self.options, "values": values})
+
     def test_repeated_fields(self):
         """Test fields used more than once in the row, column or filter fields."""
 
