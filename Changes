@@ -6,6 +6,11 @@ Release 3.3.6 - December xx 2026
 
   :issue:`1235`.
 
+* Fixed issue where ``define_name()`` rejected worksheet-scoped names when
+  the quoted sheet name contained an apostrophe or ``!``.
+
+  :issue:`1237`.
+
 
 Release 3.3.5 - November 29 2026
 --------------------------------

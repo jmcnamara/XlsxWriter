@@ -715,9 +715,11 @@ class Workbook(xmlwriter.XMLwriter):
         if formula.startswith("="):
             formula = formula.lstrip("=")
 
-        # Local defined names are formatted like "Sheet1!name".
-        sheet_parts = re.compile(r"^([^!]+)!([^!]+)$")
-        match = sheet_parts.match(name)
+        # Local defined names are formatted like "Sheet1!name" or, with a
+        # quoted sheet name, like "'Sheet 1'!name".
+        match = re.match(r"^('(?:[^']|'')+')!([^!]+)$", name) or re.match(
+            r"^([^!]+)!([^!]+)$", name
+        )
 
         if match:
             sheetname = match.group(1)
@@ -1566,7 +1568,10 @@ class Workbook(xmlwriter.XMLwriter):
 
     def _get_sheet_index(self, sheetname):
         # Convert a sheet name to its index. Return None otherwise.
-        sheetname = sheetname.strip("'")
+
+        # Unquote the sheet name.
+        if sheetname.startswith("'") and sheetname.endswith("'"):
+            sheetname = sheetname[1:-1].replace("''", "'")
 
         if sheetname in self.sheetnames:
             return self.sheetnames[sheetname].index

@@ -61,6 +61,23 @@ class TestWriteDefinedNames(unittest.TestCase):
 
         self.assertEqual(exp, got)
 
+    def test_write_defined_names_quoted_sheetnames(self):
+        """Test define_name() with sheet names that need quoting"""
+
+        self.workbook.add_worksheet("It's")
+        self.workbook.add_worksheet("A!B")
+
+        self.workbook.define_name("""'It''s'!Sales""", """='It''s'!$A$1""")
+        self.workbook.define_name("""'A!B'!Volume""", """='A!B'!$A$1""")
+
+        self.workbook._prepare_defined_names()
+        self.workbook._write_defined_names()
+
+        exp = """<definedNames><definedName name="Sales" localSheetId="0">'It''s'!$A$1</definedName><definedName name="Volume" localSheetId="1">'A!B'!$A$1</definedName></definedNames>"""
+        got = self.fh.getvalue()
+
+        self.assertEqual(exp, got)
+
     def test_define_name_emojis(self):
         """Test define_name() with emojis and Excel's 255 UTF-16 unit limit."""
 
