@@ -2180,10 +2180,6 @@ class Worksheet(xmlwriter.XMLwriter):
 
         """
         # pylint: disable=too-many-nested-blocks
-        if self.constant_memory:
-            warn("Autofit is not supported in constant_memory mode.")
-            return
-
         # No data written to the target sheet; nothing to autofit
         if self.dim_rowmax is None:
             return
@@ -2199,13 +2195,17 @@ class Worksheet(xmlwriter.XMLwriter):
         max_width = min(max_width, self.max_col_width)
 
         # Create a reverse lookup for the share strings table so we can convert
-        # the string id back to the original string.
-        strings = {
-            index: string for string, index in self.str_table.string_table.items()
-        }
+        # the string id back to the original string. In constant_memory mode
+        # the strings are stored in the cells.
+        strings = {}
+        if not self.constant_memory:
+            strings = {
+                index: string for string, index in self.str_table.string_table.items()
+            }
 
         # Iterate over the stored cells only, since the worksheet data can be
-        # sparse, and ignore any outside the worksheet dimensions.
+        # sparse, and ignore any outside the worksheet dimensions. In
+        # constant_memory mode this is only the current row.
         for row_num, row_data in self.table.items():
             if not self.dim_rowmin <= row_num <= self.dim_rowmax:
                 continue
@@ -2225,7 +2225,9 @@ class Worksheet(xmlwriter.XMLwriter):
                     # rich strings we use the unformatted string. We also
                     # split multi-line strings and handle each part
                     # separately.
-                    if cell_type == "String":
+                    if cell_type == "String" and self.constant_memory:
+                        string = cell.string
+                    elif cell_type == "String":
                         string_id = cell.string
                         string = strings[string_id]
                     else:
@@ -2311,8 +2313,9 @@ class Worksheet(xmlwriter.XMLwriter):
                 col_info = self.col_info.get(col_num)
                 user_width = col_info.width
                 autofit = col_info.autofit
-                if user_width is not None and not autofit:
-                    # Col info is user defined.
+                if user_width is not None and (not autofit or self.constant_memory):
+                    # Col info is user defined or, in constant_memory mode, it
+                    # is the autofit width of the previous rows.
                     if width > user_width:
                         self.col_info[col_num].width = width
                         self.col_info[col_num].autofit = True

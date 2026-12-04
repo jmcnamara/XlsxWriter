@@ -1,6 +1,11 @@
 Release 3.3.6 - December xx 2026
 --------------------------------
 
+* Added support for ``autofit()`` in ``constant_memory`` mode. It must be
+  called after each row is written.
+
+  :feature:`1125`.
+
 * Fixed issue where invalid pivot table option types raised built-in
   exceptions instead of ``PivotTableError``.
 

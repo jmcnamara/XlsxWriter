@@ -1293,6 +1293,20 @@ the first 100 or 200 rows. This will produce a reasonably accurate autofit for
 the first visible page of data without incurring the performance penalty of
 autofitting thousands of non-visible rows.
 
+**Constant memory mode**: In ``constant_memory`` mode (see
+:ref:`memory_perf`) only the current row of data is held in memory so
+``autofit()`` can only autofit the data in that row. In order to autofit all
+of the data you need to call ``autofit()`` after writing each row, and before
+writing to the next row. The column widths are only increased by each call so
+the final widths fit the widest data in each column::
+
+    for row_num, row_data in enumerate(data):
+        worksheet.write_row(row_num, 0, row_data)
+        worksheet.autofit()
+
+As above, you can limit the performance overhead by only calling ``autofit()``
+for the first 100 or 200 rows.
+
 
 worksheet.insert_image()
 ------------------------

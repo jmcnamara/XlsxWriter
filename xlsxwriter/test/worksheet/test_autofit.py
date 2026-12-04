@@ -8,6 +8,7 @@
 #
 
 import unittest
+from io import StringIO
 
 from xlsxwriter.format import Format
 from xlsxwriter.sharedstrings import SharedStringTable
@@ -56,3 +57,16 @@ class TestAutofit(unittest.TestCase):
         exp += [(30, 42), (16000, 61)]
 
         self.assertEqual(self.autofit_widths(), exp)
+
+    def test_autofit_constant_memory(self):
+        """Check that the max width is kept for each row in constant_memory."""
+        worksheet = self.worksheet
+        worksheet.constant_memory = True
+        worksheet._set_filehandle(StringIO())
+
+        # In constant_memory mode autofit() is called after each row.
+        for row_num, string in enumerate(["a", "aaa", "a"]):
+            worksheet.write_string(row_num, 0, string)
+            worksheet.autofit()
+
+        self.assertEqual(self.autofit_widths(), [(0, 28)])

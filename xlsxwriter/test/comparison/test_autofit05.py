@@ -40,3 +40,26 @@ class TestCompareXLSXFiles(ExcelComparisonTest):
         workbook.close()
 
         self.assertExcelEqual()
+
+    def test_create_file_with_constant_memory(self):
+        """Test the creation of a simple XlsxWriter file."""
+
+        # Ignore the row elements since constant_memory doesn't write spans.
+        self.ignore_elements = {"xl/worksheets/sheet1.xml": ["<row"]}
+
+        workbook = Workbook(
+            self.got_filename, {"constant_memory": True, "in_memory": False}
+        )
+
+        worksheet = workbook.add_worksheet()
+
+        date_format = workbook.add_format({"num_format": 14})
+
+        worksheet.write_datetime(0, 0, date(2023, 1, 1), date_format)
+        worksheet.write_datetime(0, 1, date(2023, 12, 12), date_format)
+
+        worksheet.autofit()
+
+        workbook.close()
+
+        self.assertExcelEqual()
