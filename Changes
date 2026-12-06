@@ -16,6 +16,10 @@ Release 3.3.6 - December xx 2026
 
   :issue:`1237`.
 
+* Fixed issue where a polynomial or moving average trendline without an
+  ``order`` or ``period`` raised a ``TypeError``. Also added range checks
+  for both options.
+
 
 Release 3.3.5 - November 29 2026
 --------------------------------

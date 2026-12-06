@@ -20,6 +20,7 @@ from xlsxwriter.utility import (
     _datetime_to_excel_datetime,
     _supported_datetime,
     quote_sheetname,
+    xl_cell_to_rowcol,
     xl_range_formula,
     xl_rowcol_to_cell,
 )
@@ -177,7 +178,7 @@ class Chart(xmlwriter.XMLwriter):
         marker = self._get_marker_properties(options.get("marker"))
 
         # Set the trendline properties for the series.
-        trendline = self._get_trendline_properties(options.get("trendline"))
+        trendline = self._get_trendline_properties(options.get("trendline"), values)
 
         # Set the line smooth property for the series.
         smooth = options.get("smooth")
@@ -1024,7 +1025,7 @@ class Chart(xmlwriter.XMLwriter):
 
         return marker
 
-    def _get_trendline_properties(self, trendline):
+    def _get_trendline_properties(self, trendline, values):
         # Convert user trendline properties to structure required internally.
 
         if not trendline:
@@ -1050,6 +1051,40 @@ class Chart(xmlwriter.XMLwriter):
         else:
             warn(f"Unknown trendline type '{trend_type}'")
             return None
+
+        # Check the polynomial order range.
+        if trend_type == "polynomial":
+            order = trendline.get("order", 2)
+            trendline["order"] = order
+
+            if not 2 <= order <= 6:
+                warn(
+                    f"Trendline polynomial order '{order}' must be in the "
+                    f"Excel range 2-6"
+                )
+                return None
+
+        # Check the moving average period range.
+        if trend_type == "moving_average":
+            period = trendline.get("period", 2)
+            trendline["period"] = period
+
+            if not 2 <= period <= 255:
+                warn(
+                    f"Trendline moving average period '{period}' must be in the "
+                    f"Excel range 2-255"
+                )
+                return None
+
+            # Excel limits the period to N-1 points and 255 (checked above).
+            # However, we only check this for ranges that are not formula strings.
+            num_points = self._get_range_points(values)
+            if num_points is not None and period >= num_points:
+                warn(
+                    f"Trendline moving average period '{period}' must be less "
+                    f"than the number of data points '{num_points}'"
+                )
+                return None
 
         # Set the line properties for the trendline.
         line = Shape._get_line_properties(trendline)
@@ -1082,6 +1117,29 @@ class Chart(xmlwriter.XMLwriter):
         trendline["label"] = label
 
         return trendline
+
+    @staticmethod
+    def _get_range_points(c_range):
+        # Get the number of data points in a simple 1D range formula such as
+        # Sheet1!$A$1:$A$5. Returns None for ranges that can't be parsed.
+        if not c_range:
+            return None
+
+        match = re.match(
+            r"^=?.+!\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?$", c_range
+        )
+
+        if not match:
+            return None
+
+        col_start, row_start, col_end, row_end = match.groups()
+        if col_end is None:
+            return 1
+
+        row_start, col_start = xl_cell_to_rowcol(col_start + row_start)
+        row_end, col_end = xl_cell_to_rowcol(col_end + row_end)
+
+        return max(abs(row_end - row_start), abs(col_end - col_start)) + 1
 
     def _get_trendline_label_properties(self, label):
         # Convert user trendline properties to structure required internally.
@@ -3486,16 +3544,12 @@ class Chart(xmlwriter.XMLwriter):
 
     def _write_trendline_order(self, val) -> None:
         # Write the <c:order> element.
-        val = max(val, 2)
-
         attributes = [("val", val)]
 
         self._xml_empty_tag("c:order", attributes)
 
     def _write_period(self, val) -> None:
         # Write the <c:period> element.
-        val = max(val, 2)
-
         attributes = [("val", val)]
 
         self._xml_empty_tag("c:period", attributes)

@@ -211,7 +211,7 @@ The available ``trendline`` types are::
     power
 
 A ``polynomial`` trendline can also specify the ``order`` of the polynomial.
-The default value is 2::
+The default value is 2 and the range is 2-6::
 
     chart.add_series({
         'values': '=Sheet1!$A$1:$A$6',
@@ -225,7 +225,8 @@ The default value is 2::
    :scale: 75 %
 
 A ``moving_average`` trendline can also specify the ``period`` of the moving
-average. The default value is 2::
+average. The default value is 2 and the range is 2-255. The period must also be
+less than the number of data points in the series::
 
     chart.add_series({
         'values': '=Sheet1!$A$1:$A$6',
