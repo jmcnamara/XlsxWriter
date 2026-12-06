@@ -30,6 +30,12 @@ class TestPrepareFormula(unittest.TestCase):
             ["=foo()", "foo()"],
             ["{foo()}", "foo()"],
             ["{=foo()}", "foo()"],
+            # Formulas with array constants.
+            ["={1,2,3}", "{1,2,3}"],
+            ["=SUM({1,2,3})", "SUM({1,2,3})"],
+            ["=SUM({1,2,3})*{2}", "SUM({1,2,3})*{2}"],
+            ["=COUNT({1,2,3})+{4}", "COUNT({1,2,3})+{4}"],
+            ["{=SUM({1,2,3}*{4,5,6})}", "SUM({1,2,3}*{4,5,6})"],
             # Dynamic functions.
             ["SEQUENCE(10)", "_xlfn.SEQUENCE(10)"],
             ["UNIQUES(A1:A10)", "UNIQUES(A1:A10)"],

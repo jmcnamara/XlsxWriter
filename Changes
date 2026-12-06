@@ -20,6 +20,9 @@ Release 3.3.6 - December xx 2026
   ``order`` or ``period`` raised a ``TypeError``. Also added range checks
   for both options.
 
+* Fixed issue where the closing brace was removed from formulas that end in
+  an array constant, like ``={1,2,3}``.
+
 
 Release 3.3.5 - November 29 2026
 --------------------------------

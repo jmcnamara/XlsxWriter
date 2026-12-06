@@ -1143,12 +1143,10 @@ class Worksheet(xmlwriter.XMLwriter):
     # also expand out future and dynamic array formulas.
     def _prepare_formula(self, formula, expand_future_functions=False):
         # Remove array formula braces and the leading =.
-        if formula.startswith("{"):
-            formula = formula[1:]
+        if formula.startswith("{") and formula.endswith("}"):
+            formula = formula[1:-1]
         if formula.startswith("="):
             formula = formula[1:]
-        if formula.endswith("}"):
-            formula = formula[:-1]
 
         # Check if formula is already expanded by the user.
         if "_xlfn." in formula:
