@@ -373,6 +373,7 @@ The following list is taken from
 * ``_xlfn.CSC``
 * ``_xlfn.DAYS``
 * ``_xlfn.DECIMAL``
+* ``_xlfn.DETECTLANGUAGE``
 * ``ECMA.CEILING``
 * ``_xlfn.ERF.PRECISE``
 * ``_xlfn.ERFC.PRECISE``
@@ -460,6 +461,7 @@ The following list is taken from
 * ``_xlfn.TEXTAFTER``
 * ``_xlfn.TEXTBEFORE``
 * ``_xlfn.TEXTJOIN``
+* ``_xlfn.TRANSLATE``
 * ``_xlfn.UNICHAR``
 * ``_xlfn.UNICODE``
 * ``_xlfn.VALUETOTEXT``
@@ -494,11 +496,13 @@ above are also future functions:
 * ``_xlfn.SEQUENCE``
 * ``_xlfn._xlws.SORT``
 * ``_xlfn.SORTBY``
+* ``_xlfn.STOCKHISTORY``
 * ``_xlfn.SWITCH``
 * ``_xlfn.TAKE``
 * ``_xlfn.TEXTSPLIT``
 * ``_xlfn.TOCOL``
 * ``_xlfn.TOROW``
+* ``_xlfn.TRIMRANGE``
 * ``_xlfn.UNIQUE``
 * ``_xlfn.VSTACK``
 * ``_xlfn.WRAPCOLS``

@@ -95,6 +95,11 @@ class TestPrepareFormula(unittest.TestCase):
             ['TEXTSPLIT("foo bar", " ")', '_xlfn.TEXTSPLIT("foo bar", " ")'],
             ["TOCOL(E1:G1)", "_xlfn.TOCOL(E1:G1)"],
             ["TOROW(E1:E2)", "_xlfn.TOROW(E1:E2)"],
+            ["TRIMRANGE(A1:A20)", "_xlfn.TRIMRANGE(A1:A20)"],
+            [
+                'STOCKHISTORY("MSFT",DATE(2024,1,2),DATE(2024,1,5))',
+                '_xlfn.STOCKHISTORY("MSFT",DATE(2024,1,2),DATE(2024,1,5))',
+            ],
             ["UNIQUE(E1:G1)", "_xlfn.UNIQUE(E1:G1)"],
             ["VSTACK(E1:G2)", "_xlfn.VSTACK(E1:G2)"],
             ["WRAPCOLS(E1:F1,2)", "_xlfn.WRAPCOLS(E1:F1,2)"],
@@ -197,6 +202,7 @@ class TestPrepareFormula(unittest.TestCase):
             ["NORM.S.INV()", "_xlfn.NORM.S.INV()"],
             ["WEBSERVICE()", "_xlfn.WEBSERVICE()"],
             ["TEXTBEFORE()", "_xlfn.TEXTBEFORE()"],
+            ["TRANSLATE()", "_xlfn.TRANSLATE()"],
             ["ERF.PRECISE()", "_xlfn.ERF.PRECISE()"],
             ["FORMULATEXT()", "_xlfn.FORMULATEXT()"],
             ["LOGNORM.INV()", "_xlfn.LOGNORM.INV()"],
@@ -214,6 +220,7 @@ class TestPrepareFormula(unittest.TestCase):
             ["COVARIANCE.S()", "_xlfn.COVARIANCE.S()"],
             ["ERFC.PRECISE()", "_xlfn.ERFC.PRECISE()"],
             ["FORECAST.ETS()", "_xlfn.FORECAST.ETS()"],
+            ["DETECTLANGUAGE()", "_xlfn.DETECTLANGUAGE()"],
             ["HYPGEOM.DIST()", "_xlfn.HYPGEOM.DIST()"],
             ["LOGNORM.DIST()", "_xlfn.LOGNORM.DIST()"],
             ["PERMUTATIONA()", "_xlfn.PERMUTATIONA()"],
@@ -262,6 +269,9 @@ class TestPrepareFormula(unittest.TestCase):
             ["=_xlfn._xlws.SORT(A1:A3)", True],
             ["=SUM(A1:A3)", False],
             ["=XMATCH(B1,A1:A3)", False],
+            ["=TRIMRANGE(A1:A20)", True],
+            ['=STOCKHISTORY("MSFT",DATE(2024,1,2))', True],
+            ["=TRANSLATE(A1)", False],
             ['=CONCAT("SORT(",A1)', False],
         ]
 
