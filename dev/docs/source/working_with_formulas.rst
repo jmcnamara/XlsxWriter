@@ -429,6 +429,7 @@ The following list is taken from
 * ``_xlfn.PDURATION``
 * ``_xlfn.PERCENTILE.EXC``
 * ``_xlfn.PERCENTILE.INC``
+* ``_xlfn.PERCENTOF``
 * ``_xlfn.PERCENTRANK.EXC``
 * ``_xlfn.PERCENTRANK.INC``
 * ``_xlfn.PERMUTATIONA``
@@ -439,6 +440,9 @@ The following list is taken from
 * ``_xlfn.QUERYSTRING``
 * ``_xlfn.RANK.AVG``
 * ``_xlfn.RANK.EQ``
+* ``_xlfn.REGEXEXTRACT``
+* ``_xlfn.REGEXREPLACE``
+* ``_xlfn.REGEXTEST``
 * ``_xlfn.RRI``
 * ``_xlfn.SECH``
 * ``_xlfn.SEC``
