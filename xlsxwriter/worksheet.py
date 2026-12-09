@@ -241,7 +241,6 @@ FUTURE_FUNCTIONS = {
     "SKEW.P": 0,
     "STDEV.P": 0,
     "STDEV.S": 0,
-    "STOCKHISTORY": 0,
     "T.DIST.2T": 0,
     "T.DIST.RT": 0,
     "T.DIST": 0,
@@ -283,6 +282,7 @@ FUTURE_FUNCTIONS = {
     "SEQUENCE": 1,
     "SINGLE": 1,
     "SORTBY": 1,
+    "STOCKHISTORY": 1,
     "SWITCH": 1,
     "TAKE": 1,
     "TEXTSPLIT": 1,
@@ -7211,17 +7211,39 @@ class Worksheet(xmlwriter.XMLwriter):
             if cell.atype == "dynamic":
                 attributes.append(("cm", 1))
 
-            # First check if the formula value is a string.
-            try:
-                float(cell.value)
-            except ValueError:
-                attributes.append(("t", "str"))
+            # Preserve the cached result type, as the plain formula writer does.
+            value = cell.value
+            if isinstance(value, bool):
+                attributes.append(("t", "b"))
+                value = 1 if value else 0
+            elif isinstance(value, str):
+                error_codes = (
+                    "#DIV/0!",
+                    "#N/A",
+                    "#NAME?",
+                    "#NULL!",
+                    "#NUM!",
+                    "#REF!",
+                    "#VALUE!",
+                )
+                if value in error_codes:
+                    attributes.append(("t", "e"))
+                else:
+                    try:
+                        float(value)
+                    except ValueError:
+                        attributes.append(("t", "str"))
+            else:
+                try:
+                    float(value)
+                except (TypeError, ValueError):
+                    attributes.append(("t", "str"))
 
             # Write an array formula.
             self._xml_start_tag("c", attributes)
 
             self._write_cell_array_formula(cell.formula, cell.range)
-            self._write_cell_value(cell.value)
+            self._write_cell_value(value)
             self._xml_end_tag("c")
 
         elif type_cell_name == "Blank":
