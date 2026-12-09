@@ -1,6 +1,12 @@
 Release 3.3.6 - December xx 2026
 --------------------------------
 
+* Fixed issue where ``use_future_functions`` didn't add the ``_xlfn.`` prefix
+  to newer Excel 365 functions such as ``REGEXTEST()``, ``GROUPBY()`` and
+  ``PIVOTBY()``.
+
+  :issue:`1239`.
+
 * Added support for ``autofit()`` in ``constant_memory`` mode. It must be
   called after each row is written.
 

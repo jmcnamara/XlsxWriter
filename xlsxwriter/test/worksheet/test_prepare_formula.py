@@ -234,6 +234,20 @@ class TestPrepareFormula(unittest.TestCase):
             ["FORECAST.ETS.CONFINT()", "_xlfn.FORECAST.ETS.CONFINT()"],
             ["FORECAST.ETS.SEASONALITY()", "_xlfn.FORECAST.ETS.SEASONALITY()"],
             ["Z.TEST(Z.TEST(Z.TEST()))", "_xlfn.Z.TEST(_xlfn.Z.TEST(_xlfn.Z.TEST()))"],
+            # Excel 365 functions added after the original future list.
+            ['REGEXTEST(A1,"[0-9]+")', '_xlfn.REGEXTEST(A1,"[0-9]+")'],
+            ['REGEXEXTRACT(A1,"[0-9]+")', '_xlfn.REGEXEXTRACT(A1,"[0-9]+")'],
+            ['REGEXREPLACE(A1,"[0-9]+","")', '_xlfn.REGEXREPLACE(A1,"[0-9]+","")'],
+            ["GROUPBY(A1:A9,B1:B9,SUM)", "_xlfn.GROUPBY(A1:A9,B1:B9,SUM)"],
+            ["PIVOTBY(A1:A9,B1:B9,C1:C9,SUM)", "_xlfn.PIVOTBY(A1:A9,B1:B9,C1:C9,SUM)"],
+            ["PERCENTOF(A1:A10,5)", "_xlfn.PERCENTOF(A1:A10,5)"],
+            ["TRIMRANGE(A1:A10)", "_xlfn.TRIMRANGE(A1:A10)"],
+            ['TRANSLATE(A1,"en","fr")', '_xlfn.TRANSLATE(A1,"en","fr")'],
+            ["DETECTLANGUAGE(A1)", "_xlfn.DETECTLANGUAGE(A1)"],
+            [
+                'STOCKHISTORY("MSFT",DATE(2024,1,1),DATE(2024,2,1))',
+                '_xlfn.STOCKHISTORY("MSFT",DATE(2024,1,1),DATE(2024,2,1))',
+            ],
             # Similar names that aren't future functions.
             ["MYSINGLE(A1)+PINGLE(B1)", "MYSINGLE(A1)+PINGLE(B1)"],
             ["BETAXDIST()", "BETAXDIST()"],
