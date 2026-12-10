@@ -400,8 +400,8 @@ def quote_sheetname(sheetname: str) -> str:
     """
     uppercase_sheetname = sheetname.upper()
     requires_quoting = False
-    col_max = 163_84
-    row_max = 1048576
+    col_max = 16_384
+    row_max = 1_048_576
 
     # Don't quote sheetname if it is already quoted by the user.
     if not sheetname.startswith("'"):

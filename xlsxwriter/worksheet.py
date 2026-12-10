@@ -4655,7 +4655,7 @@ class Worksheet(xmlwriter.XMLwriter):
 
         """
         header_orig = header
-        header = header.replace("&[Picture]", "&G")
+        header = self._expand_header_footer_codes(header)
 
         if _utf16_len(header) > 255:
             warn("Header string cannot be longer than Excel's limit of 255 characters")
@@ -4736,7 +4736,7 @@ class Worksheet(xmlwriter.XMLwriter):
 
         """
         footer_orig = footer
-        footer = footer.replace("&[Picture]", "&G")
+        footer = self._expand_header_footer_codes(footer)
 
         if _utf16_len(footer) > 255:
             warn("Footer string cannot be longer than Excel's limit of 255 characters")
@@ -5701,6 +5701,46 @@ class Worksheet(xmlwriter.XMLwriter):
             drawing_object._url = url
 
         drawing._add_drawing_object(drawing_object)
+
+    # Convert header/footer long codes like "&[Page]" to the short codes like
+    # "&P" that Excel stores. Also handle "&&" as a literal ampersand so
+    # "&&[Page]" isn't converted.
+    @staticmethod
+    def _expand_header_footer_codes(string):
+        codes = [
+            ("[Tab]", "A"),
+            ("[Date]", "D"),
+            ("[File]", "F"),
+            ("[Page]", "P"),
+            ("[Path]", "Z"),
+            ("[Time]", "T"),
+            ("[Pages]", "N"),
+            ("[Picture]", "G"),
+        ]
+
+        expanded = ""
+        remainder = string
+
+        # Look for a start "&".
+        while "&" in remainder:
+            position = remainder.index("&")
+            expanded += remainder[: position + 1]
+            remainder = remainder[position + 1 :]
+
+            # Handle "&&" as a literal ampersand.
+            if remainder.startswith("&"):
+                expanded += "&"
+                remainder = remainder[1:]
+                continue
+
+            # Convert the long codes after the "&".
+            for code, short_code in codes:
+                if remainder.startswith(code):
+                    expanded += short_code
+                    remainder = remainder[len(code) :]
+                    break
+
+        return expanded + remainder
 
     def _prepare_header_image(self, image_id, image) -> None:
         # Set up an image without a drawing object for header/footer images.
