@@ -1,5 +1,9 @@
 # XlsxWriter: Bug Reports and Pull Requests
 
+**Update December 2026**: PRs are no longer being accepted without a prior
+agreement with the maintainer. Open an issue to report a bug or to propose a
+feature change and then wait for a response from the maintainer.
+
 
 ## Reporting Bugs
 

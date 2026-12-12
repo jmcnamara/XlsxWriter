@@ -16,6 +16,6 @@ body:
 - type: textarea
   attributes:
     label: Feature Request
-    description: Describe the new feature that you would like to see in XlsxWriter. If the feature isn't obvious consider adding a screenshot to help explain the request.
+    description: Describe the new feature that you would like to see in XlsxWriter. If the feature isn't obvious consider adding a screenshot to help explain the request. Note: Pull requests are not accepted for feature requests without proper discussion.
   validations:
     required: true
