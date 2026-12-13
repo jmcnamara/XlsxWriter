@@ -29,6 +29,14 @@ Release 3.3.6 - December xx 2026
 * Fixed issue where an escaped ``&&[Picture]`` in a header or footer was
   converted to an image placeholder.
 
+* Fixed issue where boolean and error results in array formulas were
+  written with the wrong cell type.
+
+* Added support for newer Excel future and dynamic functions such as
+  ``REGEXTEST()``, ``REGEXEXTRACT()``, ``GROUPBY()`` and ``TRIMRANGE()``.
+
+  :issue:`1239`.
+
 
 Release 3.3.5 - November 29 2026
 --------------------------------

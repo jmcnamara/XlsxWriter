@@ -165,6 +165,8 @@ FUTURE_FUNCTIONS = {
     "CSC": 0,
     "DAYS": 0,
     "DECIMAL": 0,
+    "DETECTLANGUAGE": 0,
+    "ENCODEURL": 0,
     "ERF.PRECISE": 0,
     "ERFC.PRECISE": 0,
     "EXPON.DIST": 0,
@@ -217,6 +219,7 @@ FUTURE_FUNCTIONS = {
     "NORM.S.INV": 0,
     "NUMBERVALUE": 0,
     "PDURATION": 0,
+    "PERCENTOF": 0,
     "PERCENTILE.EXC": 0,
     "PERCENTILE.INC": 0,
     "PERCENTRANK.EXC": 0,
@@ -229,6 +232,8 @@ FUTURE_FUNCTIONS = {
     "QUERYSTRING": 0,
     "RANK.AVG": 0,
     "RANK.EQ": 0,
+    "REGEXREPLACE": 0,
+    "REGEXTEST": 0,
     "RRI": 0,
     "SECH": 0,
     "SEC": 0,
@@ -246,6 +251,7 @@ FUTURE_FUNCTIONS = {
     "TEXTAFTER": 0,
     "TEXTBEFORE": 0,
     "TEXTJOIN": 0,
+    "TRANSLATE": 0,
     "UNICHAR": 0,
     "UNICODE": 0,
     "VALUETOTEXT": 0,
@@ -264,21 +270,28 @@ FUTURE_FUNCTIONS = {
     "CHOOSEROWS": 1,
     "DROP": 1,
     "EXPAND": 1,
+    "GROUPBY": 1,
     "HSTACK": 1,
+    "IMPORTCSV": 1,
+    "IMPORTTEXT": 1,
     "LAMBDA": 1,
     "MAKEARRAY": 1,
     "MAP": 1,
+    "PIVOTBY": 1,
     "RANDARRAY": 1,
     "REDUCE": 1,
+    "REGEXEXTRACT": 1,
     "SCAN": 1,
     "SEQUENCE": 1,
     "SINGLE": 1,
     "SORTBY": 1,
+    "STOCKHISTORY": 1,
     "SWITCH": 1,
     "TAKE": 1,
     "TEXTSPLIT": 1,
     "TOCOL": 1,
     "TOROW": 1,
+    "TRIMRANGE": 1,
     "UNIQUE": 1,
     "VSTACK": 1,
     "WRAPCOLS": 1,
@@ -292,6 +305,37 @@ FUTURE_FUNCTIONS = {
 # Match function names and string literals in a formula. The string literals are
 # matched so that they can be skipped in case they contain a function name.
 RE_FUNCTION_NAME = re.compile(r'"[^"]*"|\b([A-Z][A-Z0-9.]*)\(')
+
+
+# Excel error codes that can be stored as a formula result.
+FORMULA_ERROR_CODES = (
+    "#DIV/0!",
+    "#N/A",
+    "#NAME?",
+    "#NULL!",
+    "#NUM!",
+    "#REF!",
+    "#VALUE!",
+    "#GETTING_DATA",
+)
+
+
+def _get_formula_result_type(value):
+    # Get the cell "t" type attribute and the stored value for a formula result.
+    if isinstance(value, bool):
+        return "b", int(value)
+
+    if isinstance(value, str):
+        # Allow blank to force recalc in some third party apps.
+        if value == "":
+            return None, value
+
+        if value in FORMULA_ERROR_CODES:
+            return "e", value
+
+        return "str", value
+
+    return None, value
 
 
 def _has_dynamic_function(formula: str) -> bool:
@@ -7206,52 +7250,28 @@ class Worksheet(xmlwriter.XMLwriter):
 
         elif type_cell_name == "Formula":
             # Write a formula. First check the formula value type.
-            value = cell.value
-            if isinstance(cell.value, bool):
-                attributes.append(("t", "b"))
-                if cell.value:
-                    value = 1
-                else:
-                    value = 0
-
-            elif isinstance(cell.value, str):
-                error_codes = (
-                    "#DIV/0!",
-                    "#N/A",
-                    "#NAME?",
-                    "#NULL!",
-                    "#NUM!",
-                    "#REF!",
-                    "#VALUE!",
-                )
-
-                if cell.value == "":
-                    # Allow blank to force recalc in some third party apps.
-                    pass
-                elif cell.value in error_codes:
-                    attributes.append(("t", "e"))
-                else:
-                    attributes.append(("t", "str"))
+            result_type, value = _get_formula_result_type(cell.value)
+            if result_type:
+                attributes.append(("t", result_type))
 
             self._xml_formula_element(cell.formula, value, attributes)
 
         elif type_cell_name == "ArrayFormula":
             # Write a array formula.
 
+            # First check the formula value type.
+            result_type, value = _get_formula_result_type(cell.value)
+            if result_type:
+                attributes.append(("t", result_type))
+
             if cell.atype == "dynamic":
                 attributes.append(("cm", 1))
-
-            # First check if the formula value is a string.
-            try:
-                float(cell.value)
-            except ValueError:
-                attributes.append(("t", "str"))
 
             # Write an array formula.
             self._xml_start_tag("c", attributes)
 
             self._write_cell_array_formula(cell.formula, cell.range)
-            self._write_cell_value(cell.value)
+            self._write_cell_value(value)
             self._xml_end_tag("c")
 
         elif type_cell_name == "Blank":

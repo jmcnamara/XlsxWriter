@@ -294,6 +294,15 @@ prefixes won't show up in the formula, as shown in the image.
 The ``LET()`` function is often used in conjunction with ``LAMBDA()`` to assign
 names to calculation results.
 
+Functions such as ``GROUPBY()``, ``PIVOTBY()`` and ``BYROW()`` can also take
+the name of a function like ``SUM`` as an argument. In this case the function
+name must have a "_xleta." prefix, for compatibility with how the formulas are
+stored in Excel::
+
+    worksheet.write('D1', '=GROUPBY(A1:A10, B1:B10, _xleta.SUM)')
+
+As with "_xlpm.", the prefix won't show up in the formula in Excel.
+
 
 .. _formula_future:
 
@@ -335,8 +344,11 @@ formula will be ignored and won't be expanded any further.
    instead.
 
 
-The following list is taken from
-`MS XLSX extensions documentation on future functions <https://learn.microsoft.com/en-us/openspecs/office_standards/ms-xlsx/5d1b6d44-6fc1-4ecd-8fef-0b27406cc2bf>`_.
+The following list is based on the
+`MS XLSX extensions documentation on future functions <https://learn.microsoft.com/en-us/openspecs/office_standards/ms-xlsx/5d1b6d44-6fc1-4ecd-8fef-0b27406cc2bf>`_
+and the more recent
+`MS XLSX formulas grammar <https://learn.microsoft.com/en-us/openspecs/office_standards/ms-xlsx/3d025add-118d-4413-9856-ab65712ec1b0>`_,
+plus newer functions verified against files created by Excel.
 
 * ``_xlfn.ACOTH``
 * ``_xlfn.ACOT``
@@ -373,7 +385,9 @@ The following list is taken from
 * ``_xlfn.CSC``
 * ``_xlfn.DAYS``
 * ``_xlfn.DECIMAL``
+* ``_xlfn.DETECTLANGUAGE``
 * ``ECMA.CEILING``
+* ``_xlfn.ENCODEURL``
 * ``_xlfn.ERF.PRECISE``
 * ``_xlfn.ERFC.PRECISE``
 * ``_xlfn.EXPON.DIST``
@@ -427,6 +441,7 @@ The following list is taken from
 * ``_xlfn.NORM.S.INV``
 * ``_xlfn.NUMBERVALUE``
 * ``_xlfn.PDURATION``
+* ``_xlfn.PERCENTOF``
 * ``_xlfn.PERCENTILE.EXC``
 * ``_xlfn.PERCENTILE.INC``
 * ``_xlfn.PERCENTRANK.EXC``
@@ -439,6 +454,8 @@ The following list is taken from
 * ``_xlfn.QUERYSTRING``
 * ``_xlfn.RANK.AVG``
 * ``_xlfn.RANK.EQ``
+* ``_xlfn.REGEXREPLACE``
+* ``_xlfn.REGEXTEST``
 * ``_xlfn.RRI``
 * ``_xlfn.SECH``
 * ``_xlfn.SEC``
@@ -456,6 +473,7 @@ The following list is taken from
 * ``_xlfn.TEXTAFTER``
 * ``_xlfn.TEXTBEFORE``
 * ``_xlfn.TEXTJOIN``
+* ``_xlfn.TRANSLATE``
 * ``_xlfn.UNICHAR``
 * ``_xlfn.UNICODE``
 * ``_xlfn.VALUETOTEXT``
@@ -479,22 +497,29 @@ above are also future functions:
 * ``_xlfn.DROP``
 * ``_xlfn.EXPAND``
 * ``_xlfn._xlws.FILTER``
+* ``_xlfn.GROUPBY``
 * ``_xlfn.HSTACK``
+* ``_xlfn.IMPORTCSV``
+* ``_xlfn.IMPORTTEXT``
 * ``_xlfn.LAMBDA``
 * ``_xlfn.MAKEARRAY``
 * ``_xlfn.MAP``
+* ``_xlfn.PIVOTBY``
 * ``_xlfn.RANDARRAY``
 * ``_xlfn.REDUCE``
+* ``_xlfn.REGEXEXTRACT``
 * ``_xlfn.SCAN``
 * ``_xlfn.SINGLE``
 * ``_xlfn.SEQUENCE``
 * ``_xlfn._xlws.SORT``
 * ``_xlfn.SORTBY``
+* ``_xlfn.STOCKHISTORY``
 * ``_xlfn.SWITCH``
 * ``_xlfn.TAKE``
 * ``_xlfn.TEXTSPLIT``
 * ``_xlfn.TOCOL``
 * ``_xlfn.TOROW``
+* ``_xlfn.TRIMRANGE``
 * ``_xlfn.UNIQUE``
 * ``_xlfn.VSTACK``
 * ``_xlfn.WRAPCOLS``
