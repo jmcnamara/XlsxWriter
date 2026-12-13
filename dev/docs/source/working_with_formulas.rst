@@ -251,6 +251,31 @@ range. The example in the image above was generated using the following::
     worksheet9.write('J2', '=COUNTA(ANCHORARRAY(F2))')  # Same as '=COUNTA(F2#)' in Excel.
 
 
+.. _formula_trim_range:
+
+Dynamic Arrays - The Trim Range Operators
+-----------------------------------------
+
+Excel 365 has trim range operators that remove leading and/or trailing blank
+cells from a range, like the `TRIMRANGE() function
+<https://support.microsoft.com/en-us/excel/functions/trimrange-function>`_:
+
+- ``A1:.A10`` - Trim trailing blank cells.
+- ``A1.:A10`` - Trim leading blank cells.
+- ``A1.:.A10`` - Trim leading and trailing blank cells.
+
+Excel doesn't store the formula like this. Instead it converts the operators to
+hidden functions such as ``_xlfn._TRO_TRAILING(A1:A10)``. XlsxWriter does this
+conversion automatically, so you can use the operators in formulas as you
+would in Excel::
+
+    worksheet.write('C1', '=A1:.A10')
+    worksheet.write('D1', '=SUM($A$1.:.$A$10)')
+
+The range references must be in upper case. Formulas that contain a trim range
+are written as dynamic array formulas.
+
+
 .. _formula_lambda:
 
 The Excel 365 LAMBDA() function

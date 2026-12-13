@@ -37,6 +37,10 @@ Release 3.3.6 - December xx 2026
 
   :issue:`1239`.
 
+* Added support for Excel trim range references such as ``A1:.A10``.
+
+  :issue:`1239`.
+
 
 Release 3.3.5 - November 29 2026
 --------------------------------

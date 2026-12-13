@@ -271,15 +271,73 @@ class TestPrepareFormula(unittest.TestCase):
 
             self.assertEqual(exp, got)
 
+    def test_prepare_trim_range(self):
+        self.fh = StringIO()
+        self.worksheet = Worksheet()
+        self.worksheet._set_filehandle(self.fh)
+
+        testcases = [
+            ["A1.:.A10", "_xlfn._TRO_ALL(A1:A10)"],
+            ["A1.:A10", "_xlfn._TRO_LEADING(A1:A10)"],
+            ["=A1:.A10", "_xlfn._TRO_TRAILING(A1:A10)"],
+            # Absolute and mixed references.
+            ["$A$1.:.$A$10", "_xlfn._TRO_ALL($A$1:$A$10)"],
+            ["$A1:.A$10", "_xlfn._TRO_TRAILING($A1:A$10)"],
+            ["$A$1.:$A$10", "_xlfn._TRO_LEADING($A$1:$A$10)"],
+            ["$A$1:.$A$10", "_xlfn._TRO_TRAILING($A$1:$A$10)"],
+            # Column and row ranges.
+            ["1.:.5", "_xlfn._TRO_ALL(1:5)"],
+            ["A:.A", "_xlfn._TRO_TRAILING(A:A)"],
+            ["$A.:$C", "_xlfn._TRO_LEADING($A:$C)"],
+            # Sheet references.
+            ["'It''s'!A1.:.A10", "_xlfn._TRO_ALL('It''s'!A1:A10)"],
+            ["Sheet2!A1:.A10", "_xlfn._TRO_TRAILING(Sheet2!A1:A10)"],
+            ["'My Sheet'!A1.:B10", "_xlfn._TRO_LEADING('My Sheet'!A1:B10)"],
+            # Trim ranges in expressions and functions.
+            ["A1:.A10+1", "_xlfn._TRO_TRAILING(A1:A10)+1"],
+            [
+                "SUM(A1:.A10,B1.:B10)",
+                "SUM(_xlfn._TRO_TRAILING(A1:A10),_xlfn._TRO_LEADING(B1:B10))",
+            ],
+            [
+                "XLOOKUP(A1,B1:.B10,C1:C10)",
+                "_xlfn.XLOOKUP(A1,_xlfn._TRO_TRAILING(B1:B10),C1:C10)",
+            ],
+            [
+                "_xlfn.XLOOKUP(A1,B1:.B10,C1:C10)",
+                "_xlfn.XLOOKUP(A1,_xlfn._TRO_TRAILING(B1:B10),C1:C10)",
+            ],
+            # Formulas that aren't trim ranges.
+            ["SUM(A1:A10)", "SUM(A1:A10)"],
+            ["STDEV.S(A1:A10)*1.5", "_xlfn.STDEV.S(A1:A10)*1.5"],
+            ["_xlfn._TRO_ALL(A1:A10)", "_xlfn._TRO_ALL(A1:A10)"],
+            ['CONCAT("A1:.A10",A1)', '_xlfn.CONCAT("A1:.A10",A1)'],
+        ]
+
+        for testcase in testcases:
+            formula = testcase[0]
+            exp = testcase[1]
+            got = self.worksheet._prepare_formula(formula, True)
+
+            self.assertEqual(exp, got)
+
+        # Trim ranges are expanded without the future functions option.
+        got = self.worksheet._prepare_formula("STDEV.S(A1:.A10)")
+        self.assertEqual("STDEV.S(_xlfn._TRO_TRAILING(A1:A10))", got)
+
     def test_has_dynamic_function(self):
         testcases = [
+            ["=A1:.A10", True],
+            ["=A1:A10", False],
             ["=SORT(A1:A3)", True],
-            ["=_xlfn._xlws.SORT(A1:A3)", True],
             ["=SUM(A1:A3)", False],
             ["=XMATCH(B1,A1:A3)", False],
-            ['=REGEXEXTRACT(A1,"[0-9]+")', True],
-            ['=REGEXTEST(A1,"[0-9]+")', False],
+            ["=SUM($A$1.:.$A$10)", True],
             ['=CONCAT("SORT(",A1)', False],
+            ['=CONCAT("A1:.A10",A1)', False],
+            ["=_xlfn._xlws.SORT(A1:A3)", True],
+            ['=REGEXTEST(A1,"[0-9]+")', False],
+            ['=REGEXEXTRACT(A1,"[0-9]+")', True],
         ]
 
         for testcase in testcases:

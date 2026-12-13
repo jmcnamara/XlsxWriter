@@ -306,6 +306,16 @@ FUTURE_FUNCTIONS = {
 # matched so that they can be skipped in case they contain a function name.
 RE_FUNCTION_NAME = re.compile(r'"[^"]*"|\b([A-Z][A-Z0-9.]*)\(')
 
+# Match "trim" range references like A1:.A10, A1.:A10 and A1.:.A10. Plain ranges
+# and string literals are also matched so that they can be skipped.
+RE_TRIM_RANGE = re.compile(
+    r'"[^"]*"'
+    r"|(?<![\w.$])((?:'(?:[^']|'')+'|[\w.]+)!)?"
+    r"(\$?(?:[A-Z]{1,3}\$?\d+|[A-Z]{1,3}|\d+))"
+    r"(\.?):(\.?)"
+    r"(\$?(?:[A-Z]{1,3}\$?\d+|[A-Z]{1,3}|\d+))(?![\w.(])"
+)
+
 
 # Excel error codes that can be stored as a formula result.
 FORMULA_ERROR_CODES = (
@@ -339,12 +349,35 @@ def _get_formula_result_type(value):
 
 
 def _has_dynamic_function(formula: str) -> bool:
-    # Check if a formula contains a dynamic function, ignoring string literals.
+    # Check if a formula contains a dynamic function or a trim range, ignoring
+    # string literals.
     for match in RE_FUNCTION_NAME.finditer(formula):
         if FUTURE_FUNCTIONS.get(match.group(1), 0) > 0:
             return True
 
+    if ".:" in formula or ":." in formula:
+        for match in RE_TRIM_RANGE.finditer(formula):
+            if match.group(3) or match.group(4):
+                return True
+
     return False
+
+
+def _expand_trim_range(match) -> str:
+    # Convert a trim range like A1:.A10 to the Excel stored form.
+    sheet, first, leading, trailing, last = match.groups()
+
+    if not leading and not trailing:
+        return match.group(0)
+
+    if leading and trailing:
+        function = "_TRO_ALL"
+    elif leading:
+        function = "_TRO_LEADING"
+    else:
+        function = "_TRO_TRAILING"
+
+    return f"_xlfn.{function}({sheet or ''}{first}:{last})"
 
 
 ###############################################################################
@@ -1192,10 +1225,6 @@ class Worksheet(xmlwriter.XMLwriter):
         if formula.startswith("="):
             formula = formula[1:]
 
-        # Check if formula is already expanded by the user.
-        if "_xlfn." in formula:
-            return formula
-
         # Prefix any future functions with "_xlfn.". The standard future
         # functions are only expanded if required.
         expand_all = self.use_future_functions or expand_future_functions
@@ -1211,7 +1240,15 @@ class Worksheet(xmlwriter.XMLwriter):
 
             return "_xlfn." + match.group(0)
 
-        return RE_FUNCTION_NAME.sub(expand_function, formula)
+        # Skip the expansion if the formula is already expanded by the user.
+        if "_xlfn." not in formula:
+            formula = RE_FUNCTION_NAME.sub(expand_function, formula)
+
+        # Convert trim ranges like A1:.A10 to the Excel stored form.
+        if ".:" in formula or ":." in formula:
+            formula = RE_TRIM_RANGE.sub(_expand_trim_range, formula)
+
+        return formula
 
     # Escape/expand table functions. This mainly involves converting Excel 2010
     # "@" table ref to 2007 "[#This Row],". We parse the string to avoid
