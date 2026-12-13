@@ -15,7 +15,7 @@ different layouts and formatting styles.
 .. image:: _images/pivot_table_demo.png
 
 For more information see `Overview of PivotTables and PivotCharts
-<https://support.microsoft.com/en-us/office/overview-of-pivottables-and-pivotcharts-527c8fa3-02c0-445a-a2db-7794676bce96>`_
+<https://support.microsoft.com/en-us/excel/overview-of-pivottables-and-pivotcharts>`_
 in the Microsoft Office documentation.
 
 Here is an example that generates the pivot table shown above::
