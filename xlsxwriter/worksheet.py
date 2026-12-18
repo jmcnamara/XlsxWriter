@@ -302,9 +302,9 @@ FUTURE_FUNCTIONS = {
     "SORT": 2,
 }
 
-# Match function names and string literals in a formula. The string literals are
-# matched so that they can be skipped in case they contain a function name.
-RE_FUNCTION_NAME = re.compile(r'"[^"]*"|\b([A-Z][A-Z0-9.]*)\(')
+# Match function names, string literals and quoted sheet names in a formula. The
+# literalssheet names are matched so that they can be skipped.
+RE_FUNCTION_NAME = re.compile(r""""[^"]*"|'(?:[^']|'')*'|\b([A-Z][A-Z0-9.]*)\(""")
 
 # Match "trim" range references like A1:.A10, A1.:A10 and A1.:.A10. Plain ranges
 # and string literals are also matched so that they can be skipped.

@@ -1,3 +1,12 @@
+Release 3.3.7 - Unreleased
+--------------------------
+
+* Fixed issue where a function name in a quoted sheet name, like
+  ``'GROUPBY(2026)'!A1``.
+
+  :issue:`1244`.
+
+
 Release 3.3.6 - December 13 2026
 --------------------------------
 

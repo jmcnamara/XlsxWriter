@@ -262,6 +262,11 @@ class TestPrepareFormula(unittest.TestCase):
                 'IF(A1="a""SORT(",SORT(A1),"")',
                 'IF(A1="a""SORT(",_xlfn._xlws.SORT(A1),"")',
             ],
+            # Function names in quoted sheet names.
+            ["'GROUPBY(2026)'!A1", "'GROUPBY(2026)'!A1"],
+            ["'GROUPBY(2026)'!A1+SORT(A1)", "'GROUPBY(2026)'!A1+_xlfn._xlws.SORT(A1)"],
+            ["SUM('It''s SORT(1)'!A1:A3)", "SUM('It''s SORT(1)'!A1:A3)"],
+            ["'a\"b'!A1+SORT(B1:B2)", "'a\"b'!A1+_xlfn._xlws.SORT(B1:B2)"],
         ]
 
         for testcase in testcases:
@@ -338,6 +343,7 @@ class TestPrepareFormula(unittest.TestCase):
             ["=_xlfn._xlws.SORT(A1:A3)", True],
             ['=REGEXTEST(A1,"[0-9]+")', False],
             ['=REGEXEXTRACT(A1,"[0-9]+")', True],
+            ["='GROUPBY(2026)'!A1", False],
         ]
 
         for testcase in testcases:
