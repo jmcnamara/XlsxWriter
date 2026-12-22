@@ -1,3 +1,12 @@
+Release 3.3.8 - Unreleased
+--------------------------
+
+* Fixed issue where a NaN or Inf formula result was written as an invalid
+  cell value.
+
+  :issue:`1246`.
+
+
 Release 3.3.7 - December 19 2026
 --------------------------------
 

@@ -22,6 +22,7 @@ from fractions import Fraction
 from functools import wraps
 from io import BytesIO, StringIO
 from math import isinf, isnan
+from numbers import Real
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -344,6 +345,14 @@ def _get_formula_result_type(value):
             return "e", value
 
         return "str", value
+
+    # Map NAN/INF results to the equivalent Excel errors.
+    if isinstance(value, Real):
+        if isnan(value):
+            return "e", "#NUM!"
+
+        if isinf(value):
+            return "e", "#DIV/0!"
 
     return None, value
 

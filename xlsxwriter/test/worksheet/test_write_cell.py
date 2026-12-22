@@ -7,6 +7,7 @@
 # Copyright (c), 2013-2026, John McNamara, jmcnamara@cpan.org
 #
 
+import math
 import unittest
 from collections import namedtuple
 from io import StringIO
@@ -117,6 +118,9 @@ class TestWriteCell(unittest.TestCase):
             ["#N/A", '<c r="A1" t="e"><f>A3+A5</f><v>#N/A</v></c>'],
             ["abc", '<c r="A1" t="str"><f>A3+A5</f><v>abc</v></c>'],
             ["123", '<c r="A1" t="str"><f>A3+A5</f><v>123</v></c>'],
+            [math.nan, '<c r="A1" t="e"><f>A3+A5</f><v>#NUM!</v></c>'],
+            [math.inf, '<c r="A1" t="e"><f>A3+A5</f><v>#DIV/0!</v></c>'],
+            [-math.inf, '<c r="A1" t="e"><f>A3+A5</f><v>#DIV/0!</v></c>'],
         ]
 
         for value, exp in testcases:
@@ -147,6 +151,18 @@ class TestWriteCell(unittest.TestCase):
             [
                 "123",
                 '<c r="A1" t="str"><f t="array" ref="A1">A3+A5</f><v>123</v></c>',
+            ],
+            [
+                math.nan,
+                '<c r="A1" t="e"><f t="array" ref="A1">A3+A5</f><v>#NUM!</v></c>',
+            ],
+            [
+                math.inf,
+                '<c r="A1" t="e"><f t="array" ref="A1">A3+A5</f><v>#DIV/0!</v></c>',
+            ],
+            [
+                -math.inf,
+                '<c r="A1" t="e"><f t="array" ref="A1">A3+A5</f><v>#DIV/0!</v></c>',
             ],
         ]
 
