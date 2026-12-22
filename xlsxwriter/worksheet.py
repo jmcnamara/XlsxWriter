@@ -1005,10 +1005,8 @@ class Worksheet(xmlwriter.XMLwriter):
                 if number == -math.inf:
                     return self._write_formula(row, col, "-1/0", cell_format, "#DIV/0!")
             else:
-                raise TypeError(
-                    "NAN/INF not supported in write_number() "
-                    "without 'nan_inf_to_errors' Workbook() option"
-                )
+                error = "#NUM!" if isnan(number) else "#DIV/0!"
+                return self._write_error(row, col, error, cell_format)
 
         if number.__class__ is Fraction:
             number = float(number)
@@ -1429,6 +1427,27 @@ class Worksheet(xmlwriter.XMLwriter):
 
         # Store the cell data in the worksheet data table.
         self.table[row][col] = CellBooleanTuple(value, cell_format)
+
+        return 0
+
+    # Write an Excel error value like #N/A to a cell. Currently undocumented.
+    def _write_error(
+        self,
+        row: int,
+        col: int,
+        error: str,
+        cell_format: Optional[Format] = None,
+    ) -> Literal[0, -1]:
+        # Check that row and col are valid and store max and min values.
+        if self._check_dimensions(row, col):
+            return -1
+
+        # Write previous row if in in-line string constant_memory mode.
+        if self.constant_memory and row > self.previous_row:
+            self._write_single_row(row)
+
+        # Store the cell data in the worksheet data table.
+        self.table[row][col] = CellErrorTuple(error, cell_format, None)
 
         return 0
 
@@ -2374,6 +2393,10 @@ class Worksheet(xmlwriter.XMLwriter):
                             length = 31
                         else:
                             length = 36
+
+                elif cell_type == "Error" and cell.value is None:
+                    # Handle error values, but not embedded images.
+                    length = xl_pixel_width(cell.error)
 
                 # If the cell is in an autofilter header we add an
                 # additional 16 pixels for the dropdown arrow.
@@ -6400,6 +6423,10 @@ class Worksheet(xmlwriter.XMLwriter):
 
                         data.append(value)
 
+                    elif cell_type == "Error":
+                        # Return the error value.
+                        data.append(cell.error)
+
                     elif cell_type == "Blank":
                         # Return a empty cell.
                         data.append("")
@@ -7332,9 +7359,10 @@ class Worksheet(xmlwriter.XMLwriter):
             self._xml_end_tag("c")
 
         elif type_cell_name == "Error":
-            # Write a boolean cell.
+            # Write an error cell. Embedded images also have a "vm" index.
             attributes.append(("t", "e"))
-            attributes.append(("vm", cell.value))
+            if cell.value is not None:
+                attributes.append(("vm", cell.value))
             self._xml_start_tag("c", attributes)
             self._write_cell_value(cell.error)
             self._xml_end_tag("c")

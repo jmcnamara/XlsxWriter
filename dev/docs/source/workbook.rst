@@ -116,15 +116,6 @@ The constructor options are:
 
       workbook = xlsxwriter.Workbook(filename, {'max_url_length': 255})
 
-* **nan_inf_to_errors**: Enable the
-  :ref:`worksheet. <Worksheet>`:func:`write()` and :func:`write_number()`
-  methods to convert ``nan``, ``inf`` and ``-inf`` to Excel errors. Excel
-  doesn't handle NAN/INF as numbers so as a workaround they are mapped to
-  formulas that yield the error codes ``#NUM!`` and ``#DIV/0!``.  The default
-  is ``False``. To enable this option use::
-
-      workbook = xlsxwriter.Workbook(filename, {'nan_inf_to_errors': True})
-
 * **default_date_format**: This option is used to specify a default date
   format string for use with the
   :ref:`worksheet. <Worksheet>`:func:`write_datetime()` method when an

@@ -38,7 +38,7 @@ worksheet.add_write_handler(float, ignore_nan)
 my_data = [1, 2, float("nan"), 4, 5]
 
 # Write the data. Note that write_row() calls write() so this will work as
-# expected. Writing NaN values would raise a TypeError without the handler.
+# expected. Without the handler NaN values would be written as #NUM! errors.
 worksheet.write_row("A1", my_data)
 
 workbook.close()

@@ -6,6 +6,12 @@ Release 3.3.8 - Unreleased
 
   :issue:`1246`.
 
+* Changed ``write()`` and ``write_number()`` to write NaN and Inf values as the
+  Excel errors ``#NUM!`` and ``#DIV/0!`` instead of raising a ``TypeError``. The
+  ``nan_inf_to_errors`` constructor option which was previoiusly required to
+  handle this is no longer required and it has been removed from the the
+  documentation. It is still supported for backward compatibility.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------
