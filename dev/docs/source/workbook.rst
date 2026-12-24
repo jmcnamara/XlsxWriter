@@ -86,6 +86,14 @@ The constructor options are:
   this option use::
 
       workbook = xlsxwriter.Workbook(filename, {'strings_to_numbers': True})
+      worksheet = workbook.add_worksheet()
+
+      worksheet.write_string('A1', '001')  # Product ID stored as text.
+      worksheet.write('B1', '12')          # Quantity stored as a number.
+
+  Use :func:`write_string()` to preserve leading zeros in identifiers such
+  as product codes. The :func:`write()` method still converts numeric strings
+  in other cells.
 
 * **strings_to_formulas**: Enable the
   :ref:`worksheet. <Worksheet>`:func:`write()` method to convert strings to
