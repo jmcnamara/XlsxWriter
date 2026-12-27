@@ -2996,14 +2996,11 @@ class Worksheet(xmlwriter.XMLwriter):
             options["error_type"] = error_types[options["error_type"]]
 
         # Convert date/times value if required.
-        if (
-            options["validate"] in ("date", "time")
-            and options["value"]
-            and _supported_datetime(options["value"])
-        ):
-            date_time = self._convert_date_time(options["value"])
-            # Format date number to the same precision as Excel.
-            options["value"] = f"{date_time:.16g}"
+        if options["validate"] in ("date", "time"):
+            if options["value"] and _supported_datetime(options["value"]):
+                date_time = self._convert_date_time(options["value"])
+                # Format date number to the same precision as Excel.
+                options["value"] = f"{date_time:.16g}"
 
             if options["maximum"] and _supported_datetime(options["maximum"]):
                 date_time = self._convert_date_time(options["maximum"])

@@ -1244,3 +1244,27 @@ class TestWriteDataValidations(unittest.TestCase):
         got = _xml_to_list(got)
 
         self.assertEqual(exp, got)
+
+    def test_write_data_validations_50(self):
+        """
+        Test 50 Date between with a formula minimum and a date maximum.
+        """
+        self.worksheet.data_validation(
+            "B5",
+            {
+                "validate": "date",
+                "criteria": "between",
+                "minimum": "=TODAY()",
+                "maximum": date(2018, 1, 1),
+            },
+        )
+
+        self.worksheet._write_data_validations()
+
+        exp = '<dataValidations count="1"><dataValidation type="date" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="B5"><formula1>TODAY()</formula1><formula2>43101</formula2></dataValidation></dataValidations>'
+        got = self.fh.getvalue()
+
+        exp = _xml_to_list(exp)
+        got = _xml_to_list(got)
+
+        self.assertEqual(exp, got)

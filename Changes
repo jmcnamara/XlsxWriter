@@ -12,6 +12,11 @@ Release 3.3.8 - Unreleased
   handle this is no longer required and it has been removed from the the
   documentation. It is still supported for backward compatibility.
 
+* Fixed issue where a date validation with a formula minimum and a date maximum
+  raised an exception on ``close()``.
+
+  :issue:`1250`.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------
