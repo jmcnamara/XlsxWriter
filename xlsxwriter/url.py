@@ -226,6 +226,19 @@ class Url:
 
         return url
 
+    def _to_object_link(self) -> "Url":
+        """
+        Get a copy of a cell link as an object link, such as an image or
+        textbox link, where the anchor is part of the relationship target.
+
+        """
+        url = Url(self._original_url)
+        url._text = self._text
+        url._tip = self._tip
+        url._set_object_link()
+
+        return url
+
     def _escape_strings(self) -> None:
         """Escape special characters in the URL strings."""
 

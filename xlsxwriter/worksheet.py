@@ -5731,14 +5731,14 @@ class Worksheet(xmlwriter.XMLwriter):
             drawing_object._description = image.description
 
         if image._url:
-            url = image._url
+            url = image._url._to_object_link()
             target = url._target()
             target_mode = url._target_mode()
 
-            if not self.drawing_rels.get(url._link):
+            if not self.drawing_rels.get(target):
                 self.drawing_links.append(["/hyperlink", target, target_mode])
 
-            url._rel_index = self._get_drawing_rel_index(url._link)
+            url._rel_index = self._get_drawing_rel_index(target)
             drawing_object._url = url
 
         if not self.drawing_rels.get(image._digest):
@@ -5810,13 +5810,14 @@ class Worksheet(xmlwriter.XMLwriter):
 
         url = Url.from_options(options)
         if url:
+            url = url._to_object_link()
             target = url._target()
             target_mode = url._target_mode()
 
-            if not self.drawing_rels.get(url._link):
+            if not self.drawing_rels.get(target):
                 self.drawing_links.append(["/hyperlink", target, target_mode])
 
-            url._rel_index = self._get_drawing_rel_index(url._link)
+            url._rel_index = self._get_drawing_rel_index(target)
             drawing_object._url = url
 
         drawing._add_drawing_object(drawing_object)

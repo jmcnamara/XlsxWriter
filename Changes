@@ -40,6 +40,11 @@ Release 3.3.8 - Unreleased
 * Fixed ``embed_image()`` in ``constant_memory`` mode where images after the
   first row were dropped.
 
+* Fixed issue where image and textbox links with a ``#anchor`` weren't stored
+  correctly.
+
+  :issue:`1253`.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------
