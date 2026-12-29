@@ -59,4 +59,5 @@ linkcheck_ignore = ["https://www.paypal.com",
 
 extlinks = {'issue': ('https://github.com/jmcnamara/XlsxWriter/issues/%s', 'Issue %s'),
             'feature': ('https://github.com/jmcnamara/XlsxWriter/issues/%s', 'Feature Request %s'),
-            'pull': ('https://github.com/jmcnamara/XlsxWriter/pull/%s', 'Pull Request %s')}
+            'pull': ('https://github.com/jmcnamara/XlsxWriter/pull/%s', 'Pull Request %s'),
+            'rust_issue': ('https://github.com/jmcnamara/rust_xlsxwriter/issues/%s', 'rust_xlsxwriter Issue %s')}

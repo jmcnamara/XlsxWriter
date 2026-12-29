@@ -172,7 +172,6 @@ class Workbook(xmlwriter.XMLwriter):
         self.has_metadata = False
         self.has_embedded_images = False
         self.has_dynamic_functions = False
-        self.has_embedded_descriptions = False
         self.embedded_images = EmbeddedImages()
         self.feature_property_bags = set()
         self.default_theme_version: str = "124226"
@@ -1408,9 +1407,6 @@ class Workbook(xmlwriter.XMLwriter):
         for image in self.embedded_images.images:
             image_extension = image._image_extension
             self.image_types[image_extension] = True
-
-            if image.description is not None:
-                self.has_embedded_descriptions = True
 
         image_ref_id = len(self.embedded_images.images)
 

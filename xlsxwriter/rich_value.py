@@ -69,13 +69,22 @@ class RichValue(xmlwriter.XMLwriter):
 
         self._xml_start_tag("rvData", attributes)
 
-        for index, image in enumerate(self.embedded_images):
-            # Write the rv element.
-            self._write_rv(index, image)
+        # Images with and without alt text use different structures, in the
+        # order they are first used. See RichValueStructure.
+        first_has_alt_text = bool(
+            self.embedded_images and self.embedded_images[0].description
+        )
 
-    def _write_rv(self, index, image: Image) -> None:
+        for index, image in enumerate(self.embedded_images):
+            has_alt_text = bool(image.description)
+            structure = int(has_alt_text != first_has_alt_text)
+
+            # Write the rv element.
+            self._write_rv(index, image, structure)
+
+    def _write_rv(self, index, image: Image, structure) -> None:
         # Write the <rv> element.
-        attributes = [("s", 0)]
+        attributes = [("s", structure)]
         value = 5
 
         if image.decorative:

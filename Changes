@@ -22,6 +22,11 @@ Release 3.3.8 - Unreleased
 
   :issue:`1252`.
 
+* Fixed ``embed_image()`` where Excel reported an error when some, but not all,
+  embedded images had alt text.
+
+  :rust_issue:`249`.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------

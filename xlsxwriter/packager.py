@@ -423,7 +423,7 @@ class Packager:
         # Write the rdrichvaluestructure.xml file.
         filename = self._filename("xl/richData/rdrichvaluestructure.xml")
         xml_file = RichValueStructure()
-        xml_file.has_embedded_descriptions = self.workbook.has_embedded_descriptions
+        xml_file.embedded_images = self.workbook.embedded_images.images
         xml_file._set_xml_writer(filename)
         xml_file._assemble_xml_file()
 
