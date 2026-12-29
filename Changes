@@ -45,6 +45,11 @@ Release 3.3.8 - Unreleased
 
   :issue:`1253`.
 
+* Fixed issue in charts where data from ``write_rich_string()`` cells wasn't
+  included in the chart series names and categories.
+
+  :issue:`1254`.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------

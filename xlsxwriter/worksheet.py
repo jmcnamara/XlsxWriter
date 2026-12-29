@@ -6421,6 +6421,10 @@ class Worksheet(xmlwriter.XMLwriter):
 
                         data.append(string)
 
+                    elif cell_type == "RichString":
+                        # Return the unformatted string.
+                        data.append(cell.raw_string)
+
                     elif cell_type in ("Formula", "ArrayFormula"):
                         # Return the formula value.
                         value = cell.value
@@ -6434,8 +6438,8 @@ class Worksheet(xmlwriter.XMLwriter):
                         # Return the error value.
                         data.append(cell.error)
 
-                    elif cell_type == "Blank":
-                        # Return a empty cell.
+                    else:
+                        # Return a empty cell for blanks and other types.
                         data.append("")
                 else:
                     # Store None if column doesn't exist.
