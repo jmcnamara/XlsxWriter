@@ -65,8 +65,8 @@ class RichValueStructure(xmlwriter.XMLwriter):
         # Excel uses one structure for images with alt text and another for
         # images without, in the order they are first used.
         structures = []
-        for image in self.embedded_images:
-            has_alt_text = bool(image.description)
+        for value in self.embedded_images:
+            has_alt_text = bool(value.description)
             if has_alt_text not in structures:
                 structures.append(has_alt_text)
 

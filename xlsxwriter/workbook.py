@@ -14,6 +14,7 @@ import re
 import time
 import warnings
 import zipfile
+from collections import namedtuple
 from datetime import date
 from decimal import Decimal
 from fractions import Fraction
@@ -2106,36 +2107,60 @@ class WorksheetMeta:
         self.firstsheet = 0
 
 
+# The rich value data for an embedded image: the 0-based index of the image
+# data, and the alt text and decorative setting of the cell.
+EmbeddedImageValue = namedtuple(
+    "EmbeddedImageValue", "image_index, description, decorative"
+)
+
+
 # A helper class to share embedded images between worksheets.
 class EmbeddedImages:
     """
     A class to track duplicate embedded images between worksheets.
+
+    Like Excel, each combination of image, alt text and decorative setting is a
+    separate rich value, but the image data is only stored once.
 
     """
 
     def __init__(self) -> None:
         self.images = []
         self.image_indexes = {}
+        self.values = []
+        self.value_indexes = {}
 
     def get_image_index(self, image: Image):
         """
-        Get the index of an embedded image.
+        Get the index of an embedded image rich value.
 
         Args:
             image: The image to lookup.
 
         Returns:
-            The image index.
+            The 1-based rich value index. This is the cell's "vm" index.
 
         """
+        key = (image._digest, image.description, image.decorative)
+        value_index = self.value_indexes.get(key)
+
+        if value_index is not None:
+            return value_index
+
         image_index = self.image_indexes.get(image._digest)
 
         if image_index is None:
-            self.images.append(image)
             image_index = len(self.images)
+            self.images.append(image)
             self.image_indexes[image._digest] = image_index
 
-        return image_index
+        self.values.append(
+            EmbeddedImageValue(image_index, image.description, image.decorative)
+        )
+        value_index = len(self.values)
+        self.value_indexes[key] = value_index
+
+        return value_index
 
     def has_images(self):
         """

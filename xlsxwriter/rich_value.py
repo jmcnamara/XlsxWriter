@@ -8,7 +8,6 @@
 #
 
 from xlsxwriter import xmlwriter
-from xlsxwriter.image import Image
 
 
 class RichValue(xmlwriter.XMLwriter):
@@ -75,29 +74,29 @@ class RichValue(xmlwriter.XMLwriter):
             self.embedded_images and self.embedded_images[0].description
         )
 
-        for index, image in enumerate(self.embedded_images):
-            has_alt_text = bool(image.description)
+        for value in self.embedded_images:
+            has_alt_text = bool(value.description)
             structure = int(has_alt_text != first_has_alt_text)
 
             # Write the rv element.
-            self._write_rv(index, image, structure)
+            self._write_rv(value, structure)
 
-    def _write_rv(self, index, image: Image, structure) -> None:
+    def _write_rv(self, value, structure) -> None:
         # Write the <rv> element.
         attributes = [("s", structure)]
-        value = 5
+        calc_origin = 5
 
-        if image.decorative:
-            value = 6
+        if value.decorative:
+            calc_origin = 6
 
         self._xml_start_tag("rv", attributes)
 
         # Write the v elements.
-        self._write_v(index)
-        self._write_v(value)
+        self._write_v(value.image_index)
+        self._write_v(calc_origin)
 
-        if image.description:
-            self._write_v(image.description)
+        if value.description:
+            self._write_v(value.description)
 
         self._xml_end_tag("rv")
 

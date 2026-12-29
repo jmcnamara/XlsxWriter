@@ -375,7 +375,7 @@ class Packager:
 
         metadata = Metadata()
         metadata.has_dynamic_functions = self.workbook.has_dynamic_functions
-        metadata.num_embedded_images = len(self.workbook.embedded_images.images)
+        metadata.num_embedded_images = len(self.workbook.embedded_images.values)
 
         metadata._set_xml_writer(self._filename("xl/metadata.xml"))
         metadata._assemble_xml_file()
@@ -408,7 +408,7 @@ class Packager:
         # Write the rdrichvalue.xml file.
         filename = self._filename("xl/richData/rdrichvalue.xml")
         xml_file = RichValue()
-        xml_file.embedded_images = self.workbook.embedded_images.images
+        xml_file.embedded_images = self.workbook.embedded_images.values
         xml_file._set_xml_writer(filename)
         xml_file._assemble_xml_file()
 
@@ -423,7 +423,7 @@ class Packager:
         # Write the rdrichvaluestructure.xml file.
         filename = self._filename("xl/richData/rdrichvaluestructure.xml")
         xml_file = RichValueStructure()
-        xml_file.embedded_images = self.workbook.embedded_images.images
+        xml_file.embedded_images = self.workbook.embedded_images.values
         xml_file._set_xml_writer(filename)
         xml_file._assemble_xml_file()
 

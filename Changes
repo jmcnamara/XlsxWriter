@@ -27,6 +27,11 @@ Release 3.3.8 - Unreleased
 
   :rust_issue:`249`.
 
+* Fixed ``embed_image()`` to keep the alt text and decorative setting for each
+  use of the same image.
+
+  :rust_issue:`250`.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------
