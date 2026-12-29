@@ -6411,6 +6411,10 @@ class Worksheet(xmlwriter.XMLwriter):
 
                         data.append(string)
 
+                    elif cell_type == "RichString":
+                        # Cache the text without the rich string formatting.
+                        data.append(cell.raw_string)
+
                     elif cell_type in ("Formula", "ArrayFormula"):
                         # Return the formula value.
                         value = cell.value
