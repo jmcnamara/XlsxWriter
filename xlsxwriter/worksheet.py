@@ -7086,11 +7086,9 @@ class Worksheet(xmlwriter.XMLwriter):
         self._calculate_spans()
 
         for row_num in range(self.dim_rowmin, self.dim_rowmax + 1):
-            if (
-                row_num in self.row_info
-                or row_num in self.comments
-                or self.table[row_num]
-            ):
+            row = self.table.get(row_num)
+
+            if row_num in self.row_info or row_num in self.comments or row:
                 # Only process rows with formatting, cell data and/or comments.
 
                 span_index = int(row_num / 16)
@@ -7100,14 +7098,14 @@ class Worksheet(xmlwriter.XMLwriter):
                 else:
                     span = None
 
-                if self.table[row_num]:
+                if row:
                     # Write the cells if the row contains data.
                     if row_num not in self.row_info:
                         self._write_row(row_num, span)
                     else:
                         self._write_row(row_num, span, self.row_info[row_num])
 
-                    for col_num, col_ref in sorted(self.table[row_num].items()):
+                    for col_num, col_ref in sorted(row.items()):
                         self._write_cell(row_num, col_num, col_ref)
 
                     self._xml_end_tag("row")

@@ -50,6 +50,10 @@ Release 3.3.8 - Unreleased
 
   :issue:`1254`.
 
+* Fixed memory overallocation usage issue with sparse worksheets.
+
+  :issue:`1256`.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------
