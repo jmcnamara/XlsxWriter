@@ -1836,11 +1836,20 @@ class Worksheet(xmlwriter.XMLwriter):
             if cell_format is None:
                 cell_format = self.default_url_format
 
+            # Store the image link as a cell link but with the "display"
+            # attribute of an object link.
+            url = image.url._to_cell_link()
+            url._is_object_link = True
+
             self.ignore_write_string = True
-            self.write_url(row, col, image.url, cell_format)
+            self.write_url(row, col, url, cell_format)
             self.ignore_write_string = False
 
         image_index = self.embedded_images.get_image_index(image)
+
+        # Write previous row if in in-line string constant_memory mode.
+        if self.constant_memory and row > self.previous_row:
+            self._write_single_row(row)
 
         # Store the cell error and image index in the worksheet data table.
         self.table[row][col] = CellErrorTuple("#VALUE!", cell_format, image_index)
@@ -7568,7 +7577,13 @@ class Worksheet(xmlwriter.XMLwriter):
             attributes.append(("location", url._anchor))
 
         if url._is_object_link:
-            attributes.append(("display", url._text))
+            # Excel displays the link, without a "file:///" prefix, and the
+            # anchor, if any.
+            display = url._link.replace("file:///", "", 1)
+            if url._anchor:
+                display = f"{display} - {url._anchor}"
+
+            attributes.append(("display", display))
 
         if url._tip:
             attributes.append(("tooltip", url._tip))

@@ -213,6 +213,19 @@ class Url:
         self._parse_url()
         self._escape_strings()
 
+    def _to_cell_link(self) -> "Url":
+        """
+        Get a copy of an object link, such as an image link, as a cell link.
+        Embedded images store their links as cell hyperlinks so the anchor is
+        written separately and not in the relationship target.
+
+        """
+        url = Url(self._original_url)
+        url._text = self._text
+        url._tip = self._tip
+
+        return url
+
     def _escape_strings(self) -> None:
         """Escape special characters in the URL strings."""
 

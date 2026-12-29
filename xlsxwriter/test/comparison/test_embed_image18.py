@@ -42,3 +42,29 @@ class TestCompareXLSXFiles(ExcelComparisonTest):
         workbook.close()
 
         self.assertExcelEqual()
+
+    def test_create_file_with_constant_memory(self):
+        """Test the creation of a simple XlsxWriter file with image(s)."""
+
+        # Ignore the row elements since constant_memory doesn't write spans.
+        self.ignore_elements = {"xl/worksheets/sheet1.xml": ["<row"]}
+
+        workbook = Workbook(
+            self.got_filename, {"constant_memory": True, "in_memory": False}
+        )
+
+        worksheet = workbook.add_worksheet()
+
+        worksheet.embed_image(
+            0, 0, self.image_dir + "red.png", {"description": "Some alt text"}
+        )
+        worksheet.embed_image(
+            1,
+            0,
+            self.image_dir + "red.png",
+            {"description": "Some alt text", "decorative": True},
+        )
+
+        workbook.close()
+
+        self.assertExcelEqual()

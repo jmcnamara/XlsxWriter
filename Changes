@@ -32,6 +32,14 @@ Release 3.3.8 - Unreleased
 
   :rust_issue:`250`.
 
+* Fixed ``embed_image()`` links to files or URLs with a cell reference or
+  anchor, so they match the links written by Excel.
+
+  :rust_issue:`251`.
+
+* Fixed ``embed_image()`` in ``constant_memory`` mode where images after the
+  first row were dropped.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------
