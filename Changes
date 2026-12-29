@@ -59,6 +59,11 @@ Release 3.3.8 - Unreleased
 
   :issue:`1257`.
 
+* Added support for default column widths of 88, 128 and 136 pixels, for fonts
+  such as Calibri 14, Calibri 20 and Arial 20.
+
+  :rust_issue:`257`.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------

@@ -1871,12 +1871,18 @@ class Workbook(xmlwriter.XMLwriter):
             metrics = (8, 5, 2043)
         elif width == 80:
             metrics = (9, 7, 2300)
+        elif width == 88:
+            metrics = (10, 7, 2557)
         elif width == 96:
             metrics = (11, 7, 2810)
         elif width == 104:
             metrics = (12, 7, 3065)
         elif width == 120:
             metrics = (13, 9, 3323)
+        elif width == 128:
+            metrics = (14, 9, 3580)
+        elif width == 136:
+            metrics = (15, 9, 3830)
         else:
             metrics = None
 

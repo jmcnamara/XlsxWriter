@@ -209,9 +209,9 @@ The constructor options are:
   the macOS versions use non-standard dimensions.
 
   Only fonts that have the following column pixel widths are currently
-  supported: 56, 64, 72, 80, 96, 104 and 120. Other widths raise a warning and
-  fall back to 64. If you need to support a different font/width combination
-  please open a feature request with a sample blank workbook.
+  supported: 56, 64, 72, 80, 88, 96, 104, 120, 128 and 136. Other widths raise
+  a warning and fall back to 64. If you need to support a different font/width
+  combination please open a feature request with a sample blank workbook.
 
   Note, the :func:`autofit` worksheet method doesn't currently adapt to a
   changed default font.
