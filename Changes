@@ -54,6 +54,11 @@ Release 3.3.8 - Unreleased
 
   :issue:`1256`.
 
+* Fixed issue where ``filter_column()`` treated strings starting with "Blanks",
+  as the Blanks/NonBlanks special values.
+
+  :issue:`1257`.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------

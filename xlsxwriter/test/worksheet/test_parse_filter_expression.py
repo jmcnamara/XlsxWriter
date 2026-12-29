@@ -109,6 +109,14 @@ class TestParseFilterExpression(unittest.TestCase):
                 [2, "blanks"],
             ],
             [
+                "x == Blankson",
+                [2, "Blankson"],
+            ],
+            [
+                "x != Blankson",
+                [5, "Blankson"],
+            ],
+            [
                 "Top 10 Items",
                 [30, "10"],
             ],
