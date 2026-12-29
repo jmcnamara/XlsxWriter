@@ -17,6 +17,11 @@ Release 3.3.8 - Unreleased
 
   :issue:`1250`.
 
+* Fixed performance issue when the used columns in a worksheet were
+  sparse/far apart.
+
+  :issue:`1252`.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------

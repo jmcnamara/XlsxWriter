@@ -7093,10 +7093,8 @@ class Worksheet(xmlwriter.XMLwriter):
                     else:
                         self._write_row(row_num, span, self.row_info[row_num])
 
-                    for col_num in range(self.dim_colmin, self.dim_colmax + 1):
-                        if col_num in self.table[row_num]:
-                            col_ref = self.table[row_num][col_num]
-                            self._write_cell(row_num, col_num, col_ref)
+                    for col_num, col_ref in sorted(self.table[row_num].items()):
+                        self._write_cell(row_num, col_num, col_ref)
 
                     self._xml_end_tag("row")
 
@@ -7137,10 +7135,8 @@ class Worksheet(xmlwriter.XMLwriter):
                 else:
                     self._write_row(row_num, span, self.row_info[row_num])
 
-                for col_num in range(self.dim_colmin, self.dim_colmax + 1):
-                    if col_num in self.table[row_num]:
-                        col_ref = self.table[row_num][col_num]
-                        self._write_cell(row_num, col_num, col_ref)
+                for col_num, col_ref in sorted(self.table[row_num].items()):
+                    self._write_cell(row_num, col_num, col_ref)
 
                 self._xml_end_tag("row")
             else:
@@ -7160,27 +7156,17 @@ class Worksheet(xmlwriter.XMLwriter):
         span_max = None
 
         for row_num in range(self.dim_rowmin, self.dim_rowmax + 1):
-            if row_num in self.table:
-                # Calculate spans for cell data.
-                for col_num in range(self.dim_colmin, self.dim_colmax + 1):
-                    if col_num in self.table[row_num]:
-                        if span_min is None:
-                            span_min = col_num
-                            span_max = col_num
-                        else:
-                            span_min = min(span_min, col_num)
-                            span_max = max(span_max, col_num)
-
-            if row_num in self.comments:
-                # Calculate spans for comments.
-                for col_num in range(self.dim_colmin, self.dim_colmax + 1):
-                    if row_num in self.comments and col_num in self.comments[row_num]:
-                        if span_min is None:
-                            span_min = col_num
-                            span_max = col_num
-                        else:
-                            span_min = min(span_min, col_num)
-                            span_max = max(span_max, col_num)
+            # Calculate spans for cell data and comments.
+            for cells in (self.table.get(row_num), self.comments.get(row_num)):
+                if cells:
+                    row_min = min(cells)
+                    row_max = max(cells)
+                    if span_min is None:
+                        span_min = row_min
+                        span_max = row_max
+                    else:
+                        span_min = min(span_min, row_min)
+                        span_max = max(span_max, row_max)
 
             if ((row_num + 1) % 16 == 0) or row_num == self.dim_rowmax:
                 span_index = int(row_num / 16)
