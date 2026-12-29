@@ -5613,7 +5613,7 @@ class Worksheet(xmlwriter.XMLwriter):
             )
 
         # Special handling for Blanks/NonBlanks.
-        if re.match("blanks|nonblanks", token.lower()):
+        if token.lower() in ("blanks", "nonblanks"):
             # Only allow Equals or NotEqual in this context.
             if operator not in (2, 5):
                 warn(
