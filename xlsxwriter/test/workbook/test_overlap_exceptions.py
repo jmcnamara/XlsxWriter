@@ -143,7 +143,7 @@ class TestOverlapRanges(unittest.TestCase):
             )
 
         self.assertNotIn(0, worksheet.table[0])
-        self.assertEqual(len(worksheet.table_cells), 3)
+        self.assertEqual(len(worksheet.table_ranges), 1)
         self.assertEqual(len(worksheet.tables), 1)
 
         # The cells that didn't overlap should still be available.
@@ -159,7 +159,7 @@ class TestOverlapRanges(unittest.TestCase):
             worksheet.add_table("A1:B3")
 
         self.assertEqual(len(worksheet.table), 0)
-        self.assertEqual(len(worksheet.table_cells), 0)
+        self.assertEqual(len(worksheet.table_ranges), 0)
         self.assertEqual(len(worksheet.filter_cells), 1)
         self.assertEqual(len(worksheet.tables), 0)
 
@@ -189,3 +189,16 @@ class TestOverlapRanges(unittest.TestCase):
 
         self.assertEqual(result, -2)
         self.assertEqual(worksheet.add_table("A1:B2"), 0)
+
+    def test_overlaps16(self):
+        """Test the reported range for a table that overlaps two tables"""
+        worksheet = self.workbook.add_worksheet()
+
+        worksheet.add_table("B5:B6")
+        worksheet.add_table("A1:A2")
+
+        # The first overlapping cell, A1, is in the second table.
+        with self.assertRaisesRegex(OverlappingRange, "previous table range 'A1:A2'"):
+            worksheet.add_table(
+                "A1:B6", {"columns": [{"header": "Foo"}, {"header": "Bar"}]}
+            )

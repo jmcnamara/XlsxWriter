@@ -661,7 +661,7 @@ class Worksheet(xmlwriter.XMLwriter):
         self.table = defaultdict(dict)
         self.merge = []
         self.merged_cells = {}
-        self.table_cells = {}
+        self.table_ranges = []
         self.pivot_cells = {}
         self.row_spans = {}
 
@@ -2629,8 +2629,8 @@ class Worksheet(xmlwriter.XMLwriter):
                         f"range '{previous_range}'."
                     )
 
-                if self.table_cells.get((row, col)):
-                    previous_range = self.table_cells.get((row, col))
+                previous_range = self._table_range_at(row, col)
+                if previous_range:
                     raise OverlappingRange(
                         f"Merge range '{cell_range}' overlaps previous table "
                         f"range '{previous_range}'."
@@ -3659,28 +3659,30 @@ class Worksheet(xmlwriter.XMLwriter):
         # are done before any cells are written or stored so that a rejected
         # table doesn't change the worksheet.
         cell_range = xl_range(first_row, first_col, last_row, last_col)
-        for row in range(first_row, last_row + 1):
-            for col in range(first_col, last_col + 1):
-                if self.table_cells.get((row, col)):
-                    previous_range = self.table_cells.get((row, col))
-                    raise OverlappingRange(
-                        f"Table range '{cell_range}' overlaps previous "
-                        f"table range '{previous_range}'."
-                    )
+        previous_range = self._table_overlap(first_row, first_col, last_row, last_col)
+        if previous_range:
+            raise OverlappingRange(
+                f"Table range '{cell_range}' overlaps previous "
+                f"table range '{previous_range}'."
+            )
 
-                if self.merged_cells.get((row, col)):
-                    previous_range = self.merged_cells.get((row, col))
-                    raise OverlappingRange(
-                        f"Table range '{cell_range}' overlaps previous "
-                        f"merge range '{previous_range}'."
-                    )
+        # Only check the cells individually if there are merged or pivot cells.
+        if self.merged_cells or self.pivot_cells:
+            for row in range(first_row, last_row + 1):
+                for col in range(first_col, last_col + 1):
+                    if self.merged_cells.get((row, col)):
+                        previous_range = self.merged_cells.get((row, col))
+                        raise OverlappingRange(
+                            f"Table range '{cell_range}' overlaps previous "
+                            f"merge range '{previous_range}'."
+                        )
 
-                if self.pivot_cells.get((row, col)):
-                    previous_cell = self.pivot_cells.get((row, col))
-                    raise OverlappingRange(
-                        f"Table range '{cell_range}' overlaps pivot table at "
-                        f"'{previous_cell}'."
-                    )
+                    if self.pivot_cells.get((row, col)):
+                        previous_cell = self.pivot_cells.get((row, col))
+                        raise OverlappingRange(
+                            f"Table range '{cell_range}' overlaps pivot table at "
+                            f"'{previous_cell}'."
+                        )
 
         # Valid input parameters.
         valid_parameter = {
@@ -3970,10 +3972,8 @@ class Worksheet(xmlwriter.XMLwriter):
         # Store the table data.
         self.tables.append(table)
 
-        # Store the table cells for overlap testing.
-        for row in range(first_row, last_row + 1):
-            for col in range(first_col, last_col + 1):
-                self.table_cells[(row, col)] = cell_range
+        # Store the table range for overlap testing.
+        self.table_ranges.append((first_row, first_col, last_row, last_col, cell_range))
 
         # Store the filter cell positions for use in the autofit calculation.
         if options["autofilter"]:
@@ -4029,8 +4029,8 @@ class Worksheet(xmlwriter.XMLwriter):
         sheet_name, first_row, first_col, last_row, last_col = pivot_table.source
 
         for pivot_row in range(row, body_row + 1):
-            if self.table_cells.get((pivot_row, col)):
-                previous_range = self.table_cells.get((pivot_row, col))
+            previous_range = self._table_range_at(pivot_row, col)
+            if previous_range:
                 raise PivotTableError(
                     f"Pivot table at '{pivot_cell}' overlaps table range "
                     f"'{previous_range}'."
@@ -5385,6 +5385,32 @@ class Worksheet(xmlwriter.XMLwriter):
 
         # Close the file.
         self._xml_close()
+
+    def _table_overlap(self, first_row, first_col, last_row, last_col):
+        # Get the previous table range that overlaps a range. If it overlaps
+        # more than one table then return the table with the first overlapping
+        # cell, in row then column order.
+        overlaps = [
+            (max(row_min, first_row), max(col_min, first_col), cell_range)
+            for row_min, col_min, row_max, col_max, cell_range in self.table_ranges
+            if row_min <= last_row
+            and first_row <= row_max
+            and col_min <= last_col
+            and first_col <= col_max
+        ]
+
+        if overlaps:
+            return min(overlaps)[2]
+
+        return None
+
+    def _table_range_at(self, row, col):
+        # Get the previous table range, if any, that contains a cell.
+        for row_min, col_min, row_max, col_max, cell_range in self.table_ranges:
+            if row_min <= row <= row_max and col_min <= col <= col_max:
+                return cell_range
+
+        return None
 
     def _check_dimensions(
         self, row: int, col: int, ignore_row=False, ignore_col=False

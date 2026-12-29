@@ -64,6 +64,11 @@ Release 3.3.8 - Unreleased
 
   :rust_issue:`257`.
 
+* Fixed issue in ``add_table()`` where the memory used, and the time taken,
+  grew with the number of cells in the table.
+
+  :rust_issue:`261`.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------
