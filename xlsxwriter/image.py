@@ -9,6 +9,7 @@
 
 import hashlib
 import os
+import struct
 from io import BytesIO
 from pathlib import Path
 from struct import unpack
@@ -197,39 +198,46 @@ class Image:
         emf_marker = (unpack("4s", data[40:44]))[0]
         emf_marker1 = unpack("<L", data[:4])[0]
 
-        if png_marker == b"PNG":
-            image_type, width, height, x_dpi, y_dpi = self._process_png(data)
+        # Guard against truncated header data in malformed files.
+        try:
+            if png_marker == b"PNG":
+                image_type, width, height, x_dpi, y_dpi = self._process_png(data)
 
-        elif jpg_marker == 0xFFD8:
-            image_type, width, height, x_dpi, y_dpi = self._process_jpg(data)
+            elif jpg_marker == 0xFFD8:
+                image_type, width, height, x_dpi, y_dpi = self._process_jpg(data)
 
-        elif bmp_marker == b"BM":
-            image_type, width, height = self._process_bmp(data)
+            elif bmp_marker == b"BM":
+                image_type, width, height = self._process_bmp(data)
 
-        elif emf_marker1 == 0x9AC6CDD7:
-            image_type, width, height, x_dpi, y_dpi = self._process_wmf(data)
+            elif emf_marker1 == 0x9AC6CDD7:
+                image_type, width, height, x_dpi, y_dpi = self._process_wmf(data)
 
-        elif emf_marker1 == 1 and emf_marker == b" EMF":
-            image_type, width, height, x_dpi, y_dpi = self._process_emf(data)
+            elif emf_marker1 == 1 and emf_marker == b" EMF":
+                image_type, width, height, x_dpi, y_dpi = self._process_emf(data)
 
-        elif gif_marker == b"GIF8":
-            image_type, width, height, x_dpi, y_dpi = self._process_gif(data)
+            elif gif_marker == b"GIF8":
+                image_type, width, height, x_dpi, y_dpi = self._process_gif(data)
 
-        else:
+            else:
+                raise UnsupportedImageFormat(
+                    f"{self.filename}: Unknown or unsupported image file format."
+                )
+        except struct.error as e:
             raise UnsupportedImageFormat(
-                f"{self.filename}: Unknown or unsupported image file format."
-            )
+                f"{self.filename}: image file is truncated or corrupt."
+            ) from e
 
-        # Check that we found the required data.
-        if not height or not width:
+        # Check that we found the required data and that it is valid.
+        if height <= 0 or width <= 0:
             raise UndefinedImageSize(
-                f"{self.filename}: no size data found in image file."
+                f"{self.filename}: invalid size data found in image file: "
+                f"width = {width}, height = {height}."
             )
 
-        # Set a default dpi for images with 0 dpi.
-        if x_dpi == 0:
+        # Set a default dpi for images with 0, or invalid negative, dpi.
+        if x_dpi <= 0:
             x_dpi = DEFAULT_DPI
-        if y_dpi == 0:
+        if y_dpi <= 0:
             y_dpi = DEFAULT_DPI
 
         self._image_extension = image_type

@@ -120,3 +120,54 @@ class TestImageProperties(unittest.TestCase):
         self.assertEqual(image.height, 100)
         self.assertEqual(image.x_dpi, 96)
         self.assertEqual(image.y_dpi, 96)
+
+    def test_image_bmp_negative_width(self):
+        """Test that a BMP with a negative width raises UndefinedImageSize."""
+        data = bytearray(54)
+        data[0:2] = b"BM"
+        data[18:22] = pack("<l", -100)  # Width (malformed).
+        data[22:26] = pack("<l", 50)  # Height.
+
+        with self.assertRaises(UndefinedImageSize):
+            Image(BytesIO(bytes(data)))
+
+    def test_image_png_truncated(self):
+        """Test that a truncated PNG chunk raises UnsupportedImageFormat."""
+        data = b"\x89PNG\r\n\x1a\n"
+        data += pack(">I4sII5s", 13, b"IHDR", 32, 32, b"\x08\x02\x00\x00\x00")
+        data += b"\x00" * 4  # IHDR CRC.
+        data += pack(">I4sIIb", 9, b"pHYs", 3780, 3780, 1)
+        data += b"\x00" * 4  # pHYs CRC.
+        data += b"\x00\x00\x00"  # Truncated chunk header.
+
+        with self.assertRaises(UnsupportedImageFormat):
+            Image(BytesIO(data))
+
+    def test_image_jpg_truncated(self):
+        """Test that a truncated JPEG segment raises UnsupportedImageFormat."""
+        data = b"\xff\xd8"
+        data += pack(">HH5sBBBHH", 0xFFE0, 16, b"JFIF\x00", 1, 1, 1, 96, 96)
+        data += b"\x00\x00"
+        data += pack(">HH", 0xFFFE, 18) + b"x" * 16  # Comment.
+        data += pack(">HHBHHB", 0xFFC0, 11, 8, 32, 32, 1) + b"\x01\x11\x00"
+        data += b"\xff\xe1\x00"  # Truncated segment header.
+
+        with self.assertRaises(UnsupportedImageFormat):
+            Image(BytesIO(data))
+
+    def test_image_emf_reversed_frame(self):
+        """Test that an EMF with a reversed frame uses the default dpi."""
+        data = bytearray(44)
+        data[0:4] = pack("<l", 1)  # EMF iType marker.
+        data[16:20] = pack("<l", 99)  # Bounding box x2.
+        data[20:24] = pack("<l", 99)  # Bounding box y2.
+        data[24:28] = pack("<l", 2540)  # Frame x1 (reversed).
+        data[28:32] = pack("<l", 2540)  # Frame y1 (reversed).
+        data[40:44] = b" EMF"  # EMF signature marker.
+
+        image = Image(BytesIO(bytes(data)))
+
+        self.assertEqual(image.width, 100)
+        self.assertEqual(image.height, 100)
+        self.assertEqual(image.x_dpi, 96)
+        self.assertEqual(image.y_dpi, 96)

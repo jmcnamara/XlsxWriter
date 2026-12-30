@@ -81,6 +81,12 @@ Release 3.3.8 - Unreleased
 
   :rust_issue:`262`.
 
+* Fixed issue where some images with malformed headers, such as a negative width
+  or truncated data, weren't rejected with an ``UndefinedImageSize`` or
+  ``UnsupportedImageFormat`` exception.
+
+  :issue:`1259`.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------
