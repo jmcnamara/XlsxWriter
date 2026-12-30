@@ -184,8 +184,9 @@ class Image:
         # Get the image digest to check for duplicates.
         digest = hashlib.sha256(data).hexdigest()
 
-        # Ensure the data is large enough to hold the image markers.
-        if len(data) < 44:
+        # Ensure the data is large enough to read the format markers below. The
+        # minimum size is to cover the largest initial offset, which is BMP.
+        if len(data) < 26:
             raise UnsupportedImageFormat(
                 f"{self.filename}: image file is too small to be a valid image."
             )
@@ -195,7 +196,7 @@ class Image:
         jpg_marker = unpack(">H", data[:2])[0]
         bmp_marker = unpack("2s", data[:2])[0]
         gif_marker = unpack("4s", data[:4])[0]
-        emf_marker = (unpack("4s", data[40:44]))[0]
+        emf_marker = data[40:44]
         emf_marker1 = unpack("<L", data[:4])[0]
 
         # Guard against truncated header data in malformed files.

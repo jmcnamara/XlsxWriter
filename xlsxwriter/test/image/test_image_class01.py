@@ -171,3 +171,16 @@ class TestImageProperties(unittest.TestCase):
         self.assertEqual(image.height, 100)
         self.assertEqual(image.x_dpi, 96)
         self.assertEqual(image.y_dpi, 96)
+
+    def test_image_small_gif(self):
+        """Test that a small, but valid, 43 byte GIF isn't rejected."""
+        data = bytes.fromhex(
+            "47494638396101000100800000000000ffffff21f904010000000"
+            "02c00000000010001000002024401003b"
+        )
+
+        image = Image(BytesIO(data))
+
+        self.assertEqual(image.image_type, "GIF")
+        self.assertEqual(image.width, 1)
+        self.assertEqual(image.height, 1)
