@@ -166,14 +166,10 @@ class Url:
             if "#" in self._link:
                 self._link, self._anchor = self._link.split("#", 1)
 
-            # Set up the relationship link. This doesn't usually contain the
-            # anchor unless it is a link from an object like an image.
-            if self._is_object_link:
-                if self._is_relative_path(link_path):
-                    self._relationship_link = self._link.replace("\\", "/")
-                else:
-                    self._relationship_link = file_url
-
+            # Set up the relationship link. For links from an object like an
+            # image the anchor is added after escaping, in _escape_strings().
+            if self._is_object_link and self._is_relative_path(link_path):
+                self._relationship_link = self._link.replace("\\", "/")
             else:
                 self._relationship_link = self._link
 
@@ -249,6 +245,12 @@ class Url:
         # Excel additionally escapes # to %23 in file paths.
         if self._link_type == UrlTypes.EXTERNAL:
             self._relationship_link = self._relationship_link.replace("#", "%23")
+
+            # Links from objects like images store the anchor in the target,
+            # after an unescaped #. Excel doesn't escape characters like spaces
+            # in the anchor.
+            if self._is_object_link and self._anchor:
+                self._relationship_link = f"{self._relationship_link}#{self._anchor}"
 
     def _target(self) -> str:
         """Get the target for relationship IDs."""

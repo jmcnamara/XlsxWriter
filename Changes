@@ -75,6 +75,12 @@ Release 3.3.8 - Unreleased
 * Added ``set_calc_iterations()`` workbook method to enable iterative
   calculation for formulas with circular references.
 
+* Fixed issue where image and textbox links to a cell in another file, such as
+  ``file:///other.xlsx#'My Sheet'!A1``, didn't go to the cell in newer versions
+  of Excel.
+
+  :rust_issue:`262`.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------
