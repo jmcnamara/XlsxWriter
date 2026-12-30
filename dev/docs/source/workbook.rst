@@ -1040,6 +1040,42 @@ The ``mode`` parameter can be:
 * ``auto_except_tables``: Excel will automatically re-calculate formulas
   except for tables.
 
+Iterative calculation can be enabled with any of these modes using
+:func:`set_calc_iterations`.
+
+
+workbook.set_calc_iterations()
+------------------------------
+
+.. py:function:: set_calc_iterations([max_iterations[, max_change]])
+
+   Enable iterative calculation for formulas with circular references.
+
+   :param int max_iterations: The maximum number of iterations, in the Excel
+                              range 1 to 32767. The default is 100.
+   :param float max_change:   The maximum change between iterations. It must
+                              be >= 0. The default is 0.001.
+
+   :raises ValueError: If ``max_iterations`` or ``max_change`` are out of range.
+
+By default Excel doesn't calculate formulas that contain a circular reference,
+i.e., a formula that refers to its own cell either directly or via other cells.
+Instead it warns the user about the circular reference when the file is opened.
+
+The ``set_calc_iterations()`` method enables iterative calculation, where Excel
+recalculates the formulas repeatedly until the results change by less than
+``max_change`` or until it has done ``max_iterations`` calculations. This is
+sometimes used in financial models that have intentional circular references::
+
+    # Write two formulas that refer to each other, a circular reference.
+    worksheet.write_formula("A1", "=100+A2")
+    worksheet.write_formula("A2", "=A1*0.1")
+
+    # Allow Excel to calculate the circular reference with the default limits.
+    workbook.set_calc_iterations()
+
+.. image:: _images/workbook_set_calc_iterations.png
+
 
 workbook.use_zip64()
 --------------------

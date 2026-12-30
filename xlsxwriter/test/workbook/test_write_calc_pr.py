@@ -75,5 +75,14 @@ class TestWriteCalcPr(unittest.TestCase):
 
         self.assertEqual(exp, got)
 
+    def test_calc_iterations_out_of_range(self):
+        """Test set_calc_iterations() with out of range values."""
+
+        with self.assertRaises(ValueError):
+            self.workbook.set_calc_iterations(0, 0.001)
+
+        with self.assertRaises(ValueError):
+            self.workbook.set_calc_iterations(100, -1)
+
     def tearDown(self):
         self.workbook.fileclosed = 1

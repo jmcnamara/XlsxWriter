@@ -168,7 +168,8 @@ def _compare_xlsx_files(got_file, exp_file, ignore_files, ignore_elements):
             )
 
         # Remove workbookView dimensions which are almost always different
-        # and calcPr which can have different Excel version ids.
+        # and the calcPr Excel version id. Also remove the fullCalcOnLoad
+        # attribute which XlsxWriter adds but which Excel doesn't write.
         if filename == "xl/workbook.xml":
             dimensions = (
                 r'<workbookView xWindow="\d+" yWindow="\d+" '
@@ -176,8 +177,10 @@ def _compare_xlsx_files(got_file, exp_file, ignore_files, ignore_elements):
             )
             exp_xml_str = re.sub(dimensions, "<workbookView", exp_xml_str)
             got_xml_str = re.sub(dimensions, "<workbookView", got_xml_str)
-            exp_xml_str = re.sub(r"<calcPr[^>]*>", "<calcPr/>", exp_xml_str)
-            got_xml_str = re.sub(r"<calcPr[^>]*>", "<calcPr/>", got_xml_str)
+            exp_xml_str = re.sub(r'<calcPr calcId="\d+"', "<calcPr", exp_xml_str)
+            got_xml_str = re.sub(r'<calcPr calcId="\d+"', "<calcPr", got_xml_str)
+            exp_xml_str = exp_xml_str.replace(' fullCalcOnLoad="1"', "")
+            got_xml_str = got_xml_str.replace(' fullCalcOnLoad="1"', "")
 
         # Remove printer specific settings from Worksheet pageSetup elements.
         if re.match(r"xl/worksheets/sheet\d.xml", filename):

@@ -8,6 +8,7 @@
 #
 
 # Standard packages.
+import math
 import operator
 import os
 import re
@@ -168,6 +169,7 @@ class Workbook(xmlwriter.XMLwriter):
         self.calc_mode = "auto"
         self.calc_on_load = True
         self.calc_id = 124519
+        self.calc_iterations = None
         self.has_comments = False
         self.read_only = 0
         self.has_metadata = False
@@ -693,6 +695,36 @@ class Workbook(xmlwriter.XMLwriter):
         # Leave undocumented for now. Rarely required.
         if calc_id:
             self.calc_id = calc_id
+
+    def set_calc_iterations(
+        self, max_iterations: int = 100, max_change: float = 0.001
+    ) -> None:
+        """
+        Enable iterative calculation for formulas with circular references.
+
+        Args:
+            max_iterations: The maximum number of iterations, 1 to 32767.
+                            Defaults to 100.
+            max_change:     The maximum change between iterations. Must be
+                            >= 0. Defaults to 0.001.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            ValueError: If max_iterations or max_change are out of range.
+
+        """
+        if not 1 <= max_iterations <= 32767:
+            raise ValueError(
+                f"Calculation iterations '{max_iterations}' outside Excel "
+                f"range: 1 <= max_iterations <= 32767."
+            )
+
+        if not (max_change >= 0 and math.isfinite(max_change)):
+            raise ValueError(f"Calculation maximum change '{max_change}' must be >= 0.")
+
+        self.calc_iterations = (max_iterations, max_change)
 
     def define_name(self, name: str, formula: str) -> Literal[0, -1]:
         # Create a defined name in Excel. We handle global/workbook level
@@ -2060,14 +2092,26 @@ class Workbook(xmlwriter.XMLwriter):
         # Write the <calcPr> element.
         attributes = [("calcId", self.calc_id)]
 
-        if self.calc_mode == "manual":
-            attributes.append(("calcMode", self.calc_mode))
-            attributes.append(("calcOnSave", "0"))
-        elif self.calc_mode == "autoNoTable":
+        if self.calc_mode in ("manual", "autoNoTable"):
             attributes.append(("calcMode", self.calc_mode))
 
         if self.calc_on_load:
             attributes.append(("fullCalcOnLoad", "1"))
+
+        # Excel only writes the iteration limits if they aren't the defaults.
+        if self.calc_iterations:
+            max_iterations, max_change = self.calc_iterations
+            attributes.append(("iterate", "1"))
+
+            if max_iterations != 100:
+                attributes.append(("iterateCount", max_iterations))
+
+            if max_change != 0.001:
+                attributes.append(("iterateDelta", f"{max_change:.16g}"))
+
+        # The calcOnSave attribute comes after the iterate attributes.
+        if self.calc_mode == "manual":
+            attributes.append(("calcOnSave", "0"))
 
         self._xml_empty_tag("calcPr", attributes)
 

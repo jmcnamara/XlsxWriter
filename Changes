@@ -72,6 +72,9 @@ Release 3.3.8 - Unreleased
 * Added ``write_error()`` worksheet method to write Excel error values such as
   ``#N/A`` to a cell.
 
+* Added ``set_calc_iterations()`` workbook method to enable iterative
+  calculation for formulas with circular references.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------

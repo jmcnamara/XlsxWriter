@@ -23,6 +23,9 @@ class TestCompareXLSXFiles(ExcelComparisonTest):
     def setUp(self):
         self.set_filename("date_1904_01.xlsx")
 
+        # Ignore the calcPr attributes in this older Excel file.
+        self.ignore_elements = {"xl/workbook.xml": ["<calcPr"]}
+
     def test_create_file(self):
         """Test the creation of a XlsxWriter file with date times in 1900 and
         1904 epochs."""

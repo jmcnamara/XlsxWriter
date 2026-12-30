@@ -21,6 +21,9 @@ class TestCompareXLSXFiles(ExcelComparisonTest):
     def setUp(self):
         self.set_filename("image21.xlsx")
 
+        # Ignore the calcPr attributes in this older Excel file.
+        self.ignore_elements = {"xl/workbook.xml": ["<calcPr"]}
+
     def test_create_file(self):
         """Test the creation of a simple XlsxWriter file with image(s)."""
 
