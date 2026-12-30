@@ -69,6 +69,9 @@ Release 3.3.8 - Unreleased
 
   :rust_issue:`261`.
 
+* Added ``write_error()`` worksheet method to write Excel error values such as
+  ``#N/A`` to a cell.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------

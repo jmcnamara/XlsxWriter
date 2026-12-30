@@ -1430,7 +1430,36 @@ class Worksheet(xmlwriter.XMLwriter):
 
         return 0
 
-    # Write an Excel error value like #N/A to a cell. Currently undocumented.
+    @convert_cell_args
+    def write_error(
+        self, row: int, col: int, error: str, cell_format: Optional[Format] = None
+    ) -> Literal[0, -1]:
+        """
+        Write an Excel error value, such as #N/A, to a worksheet cell.
+
+        Args:
+            row:         The cell row (zero indexed).
+            col:         The cell column (zero indexed).
+            error:       An Excel error string such as "#N/A" or "#DIV/0!".
+            cell_format: An optional cell Format object.
+
+        Returns:
+            0:  Success.
+            -1: Row or column is out of worksheet bounds.
+
+        Raises:
+            ValueError: If the error isn't a valid Excel error value.
+
+        """
+        if error not in FORMULA_ERROR_CODES:
+            raise ValueError(
+                f"Unknown Excel error value '{error}'. It must be one of: "
+                f"{', '.join(FORMULA_ERROR_CODES)}."
+            )
+
+        return self._write_error(row, col, error, cell_format)
+
+    # Undecorated version of write_error().
     def _write_error(
         self,
         row: int,

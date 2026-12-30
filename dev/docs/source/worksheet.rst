@@ -559,6 +559,47 @@ parameter is optional but when present is should be a valid
 :ref:`Format <format>` object.
 
 
+worksheet.write_error()
+-----------------------
+
+.. py:function:: write_error(row, col, error[, cell_format])
+
+   Write an Excel error value to a worksheet cell.
+
+   :param row:         The cell row (zero indexed).
+   :param col:         The cell column (zero indexed).
+   :param error:       An Excel error value such as ``"#N/A"``.
+   :param cell_format: Optional Format object.
+   :type  row:         int
+   :type  col:         int
+   :type  error:       string
+   :type  cell_format: :ref:`Format <format>`
+
+   :raises ValueError: If ``error`` isn't a valid Excel error value.
+
+   :returns:  0: Success.
+   :returns: -1: Row or column is out of worksheet bounds.
+
+The ``write_error()`` method writes an Excel error value to the cell specified
+by ``row`` and ``column``::
+
+    worksheet.write_error(0, 0, "#N/A")
+    worksheet.write_error("A2", "#DIV/0!")
+
+Both row-column and A1 style notation are supported, as shown above. See
+:ref:`cell_notation` for more details.
+
+The supported error values are: ``#DIV/0!``, ``#N/A``, ``#NAME?``, ``#NULL!``,
+``#NUM!``, ``#REF!``, ``#VALUE!`` and ``#GETTING_DATA``.
+
+Error values can't be written with :func:`write()` since a string like
+``"#N/A"`` is written as a string.
+
+The ``cell_format`` parameter is used to apply formatting to the cell. This
+parameter is optional but when present is should be a valid
+:ref:`Format <format>` object.
+
+
 worksheet.write_datetime()
 --------------------------
 
