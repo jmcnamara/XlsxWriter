@@ -1,16 +1,28 @@
-Release 3.3.8 - Unreleased
---------------------------
+Release 3.3.8 - December 31 2026
+--------------------------------
+
+* Changed ``write()`` and ``write_number()`` to write NaN and Inf values as the
+  Excel errors ``#NUM!`` and ``#DIV/0!`` instead of raising a ``TypeError``. The
+  ``nan_inf_to_errors`` constructor option which was previously required to
+  handle this is no longer required and it has been removed from the the
+  documentation. It is still supported for backward compatibility.
+
+
+* Added support for default column widths of 88, 128 and 136 pixels, for fonts
+  such as Calibri 14, Calibri 20 and Arial 20.
+
+  :rust_issue:`257`.
+
+* Added ``write_error()`` worksheet method to write Excel error values such as
+  ``#N/A`` to a cell.
+
+* Added ``set_calc_iterations()`` workbook method to enable iterative
+  calculation for formulas with circular references.
 
 * Fixed issue where a NaN or Inf formula result was written as an invalid
   cell value.
 
   :issue:`1246`.
-
-* Changed ``write()`` and ``write_number()`` to write NaN and Inf values as the
-  Excel errors ``#NUM!`` and ``#DIV/0!`` instead of raising a ``TypeError``. The
-  ``nan_inf_to_errors`` constructor option which was previoiusly required to
-  handle this is no longer required and it has been removed from the the
-  documentation. It is still supported for backward compatibility.
 
 * Fixed issue where a date validation with a formula minimum and a date maximum
   raised an exception on ``close()``.
@@ -50,7 +62,7 @@ Release 3.3.8 - Unreleased
 
   :issue:`1254`.
 
-* Fixed memory overallocation usage issue with sparse worksheets.
+* Fixed memory over-allocation usage issue with sparse worksheets.
 
   :issue:`1256`.
 
@@ -59,21 +71,10 @@ Release 3.3.8 - Unreleased
 
   :issue:`1257`.
 
-* Added support for default column widths of 88, 128 and 136 pixels, for fonts
-  such as Calibri 14, Calibri 20 and Arial 20.
-
-  :rust_issue:`257`.
-
 * Fixed issue in ``add_table()`` where the memory used, and the time taken,
   grew with the number of cells in the table.
 
   :rust_issue:`261`.
-
-* Added ``write_error()`` worksheet method to write Excel error values such as
-  ``#N/A`` to a cell.
-
-* Added ``set_calc_iterations()`` workbook method to enable iterative
-  calculation for formulas with circular references.
 
 * Fixed issue where image and textbox links to a cell in another file, such as
   ``file:///other.xlsx#'My Sheet'!A1``, didn't go to the cell in newer versions
@@ -600,9 +601,9 @@ Release 3.0.9 - March 10 2023
 -----------------------------
 
 * Add documentation and examples on :ref:`ewx_polars` to demonstrate new `Polars
-  <https://pola.rs/>`_ integration of XlsxWriter in `write_excel()`_.
+  <https://polars.io/>`_ integration of XlsxWriter in `write_excel()`_.
 
-.. _write_excel(): https://docs.pola.rs/py-polars/html/reference/api/polars.DataFrame.write_excel.html
+.. _write_excel(): https://docs.polars.io/py-polars/html/reference/api/polars.DataFrame.write_excel.html
 
 * Add fix for rare issue with duplicate number formats.
 

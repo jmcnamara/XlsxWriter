@@ -8,7 +8,7 @@ master_doc = 'index'
 project = 'XlsxWriter'
 copyright = '2013-2027, John McNamara'
 
-version = '3.3.7'
+version = '3.3.8'
 release = version
 
 exclude_patterns = []
