@@ -7377,6 +7377,10 @@ class Worksheet(xmlwriter.XMLwriter):
             if result_type:
                 attributes.append(("t", result_type))
 
+            # Escape any control characters in string results.
+            if result_type == "str":
+                value = self._escape_control_characters(value)
+
             self._xml_formula_element(cell.formula, value, attributes)
 
         elif type_cell_name == "ArrayFormula":

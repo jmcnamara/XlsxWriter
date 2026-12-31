@@ -118,6 +118,8 @@ class TestWriteCell(unittest.TestCase):
             ["#N/A", '<c r="A1" t="e"><f>A3+A5</f><v>#N/A</v></c>'],
             ["abc", '<c r="A1" t="str"><f>A3+A5</f><v>abc</v></c>'],
             ["123", '<c r="A1" t="str"><f>A3+A5</f><v>123</v></c>'],
+            ["a\x0bb", '<c r="A1" t="str"><f>A3+A5</f><v>a_x000B_b</v></c>'],
+            ["_x000B_", '<c r="A1" t="str"><f>A3+A5</f><v>_x005F_x000B_</v></c>'],
             [math.nan, '<c r="A1" t="e"><f>A3+A5</f><v>#NUM!</v></c>'],
             [math.inf, '<c r="A1" t="e"><f>A3+A5</f><v>#DIV/0!</v></c>'],
             [-math.inf, '<c r="A1" t="e"><f>A3+A5</f><v>#DIV/0!</v></c>'],

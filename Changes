@@ -92,6 +92,11 @@ Release 3.3.8 - Unreleased
 
   :rust_issue:`263`.
 
+* Fixed issue when a ``write_formula()`` string result containing a control
+  character.
+
+  :issue:`1260`.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------
