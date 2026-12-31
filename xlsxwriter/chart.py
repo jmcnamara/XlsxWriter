@@ -3522,6 +3522,7 @@ class Chart(xmlwriter.XMLwriter):
             # Write the c:dispEq element.
             self._write_c_disp_eq()
 
+        if trendline.get("display_r_squared") or trendline.get("display_equation"):
             # Write the c:trendlineLbl element.
             self._write_c_trendline_lbl(trendline)
 

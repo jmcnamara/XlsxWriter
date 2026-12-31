@@ -87,6 +87,11 @@ Release 3.3.8 - Unreleased
 
   :issue:`1259`.
 
+* Fixed issue where trendline label formatting wasn't applied when only the
+  R-squared value was displayed.
+
+  :rust_issue:`263`.
+
 
 Release 3.3.7 - December 19 2026
 --------------------------------
